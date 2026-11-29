@@ -1,0 +1,944 @@
+---
+import ContentWithHeading from './ContentWithHeading.astro';
+import { boulderStat, stepsStat } from '../data/stats';
+
+const totalTops = boulderStat.grades.reduce((sum, g) => sum + g.tops, 0);
+const totalFlashes = boulderStat.grades.reduce((sum, g) => sum + g.flashes, 0);
+const maxTops = Math.max(...boulderStat.grades.map((g) => g.tops), 1);
+const gradesDescending = [...boulderStat.grades].reverse();
+
+// Monthly steps line chart geometry.
+const chartW = 360;
+const chartH = 104;
+const padX = 10;
+const padTop = 6;
+const padBottom = 10;
+const plotW = chartW - padX * 2;
+const plotH = chartH - padTop - padBottom;
+
+const yMin = 150;
+const yMax = 275;
+const ySpan = yMax - yMin;
+const yTicks = [250, 200, 150];
+
+const yFor = (val: number) => +(padTop + (1 - (val - yMin) / ySpan) * plotH).toFixed(1);
+
+const calendarMonths = [
+    { short: 'Jan', full: 'January' },
+    { short: 'Feb', full: 'February' },
+    { short: 'Mar', full: 'March' },
+    { short: 'Apr', full: 'April' },
+    { short: 'May', full: 'May' },
+    { short: 'Jun', full: 'June' },
+    { short: 'Jul', full: 'July' },
+    { short: 'Aug', full: 'August' },
+    { short: 'Sep', full: 'September' },
+    { short: 'Oct', full: 'October' },
+    { short: 'Nov', full: 'November' },
+    { short: 'Dec', full: 'December' },
+] as const;
+
+const monthlyByShort = new Map<string, number>(stepsStat.monthly.map((entry) => [entry.month, entry.thousands]));
+const totalThousands = stepsStat.monthly.reduce((sum, entry) => sum + entry.thousands, 0);
+
+const currentYear = new Date().getFullYear();
+
+const monthSlots = calendarMonths.map((cal, idx) => {
+    const x = +(padX + (idx / (calendarMonths.length - 1)) * plotW).toFixed(1);
+    const leftPct = +((x / chartW) * 100).toFixed(2);
+    const thousands = monthlyByShort.get(cal.short);
+
+    if (thousands == null) {
+        return { idx, month: cal.short, fullMonth: cal.full, x, leftPct, hasData: false as const };
+    }
+
+    const y = yFor(thousands);
+    const daysInMonth = new Date(currentYear, idx + 1, 0).getDate();
+    const daily = Math.round((thousands * 1000) / daysInMonth);
+    const distance = totalThousands > 0 ? Math.round((thousands / totalThousands) * stepsStat.distanceKm) : 0;
+
+    return {
+        idx,
+        month: cal.short,
+        fullMonth: cal.full,
+        thousands,
+        dailyLabel: `${daily.toLocaleString('en-US')} / day`,
+        distanceLabel: `${distance.toLocaleString('en-US')} km`,
+        x,
+        y,
+        leftPct,
+        topPct: +((y / chartH) * 100).toFixed(2),
+        hasData: true as const,
+    };
+});
+
+const points = monthSlots.filter((slot) => slot.hasData);
+
+// Natural C2 cubic spline (minimum-curvature spline through every month, exact Bezier conversion).
+const smoothLinePath = (pts: { x: number; y: number }[]) => {
+    const n = pts.length;
+    if (n < 2) return pts.map((p) => `M ${p.x} ${p.y}`).join(' ');
+    if (n === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
+
+    const h: number[] = [];
+    const rhs: number[] = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) h.push(pts[i + 1].x - pts[i].x);
+    for (let i = 1; i < n - 1; i++) {
+        rhs[i] = 3 * ((pts[i + 1].y - pts[i].y) / h[i] - (pts[i].y - pts[i - 1].y) / h[i - 1]);
+    }
+
+    // Solve tridiagonal system for second derivatives c[i] (natural boundary: c[0] = c[n-1] = 0).
+    const l = new Array(n).fill(1);
+    const mu = new Array(n).fill(0);
+    const z = new Array(n).fill(0);
+    for (let i = 1; i < n - 1; i++) {
+        l[i] = 2 * (pts[i + 1].x - pts[i - 1].x) - h[i - 1] * mu[i - 1];
+        mu[i] = h[i] / l[i];
+        z[i] = (rhs[i] - h[i - 1] * z[i - 1]) / l[i];
+    }
+
+    const c = new Array(n).fill(0);
+    const b = new Array(n - 1).fill(0);
+    for (let i = n - 2; i >= 0; i--) {
+        c[i] = z[i] - mu[i] * c[i + 1];
+        b[i] = (pts[i + 1].y - pts[i].y) / h[i] - (h[i] * (c[i + 1] + 2 * c[i])) / 3;
+    }
+
+    // Convert each cubic polynomial S_i(t) on [x_i, x_{i+1}] to exact cubic Bezier control points.
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < n - 1; i++) {
+        const hi = h[i];
+        const slope0 = b[i];
+        const slope1 = b[i] + hi * (c[i] + c[i + 1]);
+        const cp1x = +(pts[i].x + hi / 3).toFixed(2);
+        const cp1y = +(pts[i].y + (slope0 * hi) / 3).toFixed(2);
+        const cp2x = +(pts[i + 1].x - hi / 3).toFixed(2);
+        const cp2y = +(pts[i + 1].y - (slope1 * hi) / 3).toFixed(2);
+        d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
+    }
+    return d;
+};
+
+const linePath = smoothLinePath(points);
+const areaPath = `${linePath} L ${points[points.length - 1].x} ${chartH - padBottom} L ${points[0].x} ${chartH - padBottom} Z`;
+
+const peakPoint = points.reduce((best, pt) => (pt.thousands > best.thousands ? pt : best), points[0]);
+const lowPoint = points.reduce((best, pt) => (pt.thousands < best.thousands ? pt : best), points[0]);
+const firstMonth = stepsStat.monthly[0]?.month ?? 'Jan';
+const lastMonth = stepsStat.monthly[stepsStat.monthly.length - 1]?.month ?? 'Nov';
+const formattedDaily = stepsStat.dailyAvg.toLocaleString('en-US');
+const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
+---
+<ContentWithHeading id="stats">
+    <h2 id="stats-heading">stats this year<span class="period">.</span></h2>
+
+    <div class="stats-grid">
+        {/* Card 1: Walking (total + daily/distance readouts + monthly pace trend) */}
+        <section class="card-surface stat-card" aria-labelledby="card-steps-title">
+            <div class="card-head">
+                <span class="card-badge" aria-hidden="true">
+                    <svg class="card-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" />
+                        <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" />
+                        <path d="M16 17h4" />
+                        <path d="M4 13h4" />
+                    </svg>
+                </span>
+                <h3 class="card-title" id="card-steps-title">{stepsStat.label}</h3>
+            </div>
+
+            <div class="steps-hero">
+                <div>
+                    <div class="card-kpi">{stepsStat.value}</div>
+                    <div class="card-sub">steps</div>
+                </div>
+
+                <dl class="steps-secondary">
+                    <div class="steps-metric">
+                        <dd class="steps-metric-val">{formattedDaily}</dd>
+                        <dt class="steps-metric-label">avg / day</dt>
+                    </div>
+                    <div class="steps-metric">
+                        <dd class="steps-metric-val">{formattedDistance} km</dd>
+                        <dt class="steps-metric-label">distance</dt>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="card-section pace-section">
+                <div class="sub-head">
+                    <span>Monthly pace</span>
+                    <span>Steps / month</span>
+                </div>
+
+                <div class="pace-chart">
+                    <div class="pace-y-axis" aria-hidden="true">
+                        {yTicks.map((t) => (
+                            <span style={`top: ${((yFor(t) / chartH) * 100).toFixed(2)}%`}>{t}k</span>
+                        ))}
+                    </div>
+                    <div class="pace-plot" data-pace-plot>
+                        <svg
+                            class="pace-svg"
+                            viewBox={`0 0 ${chartW} ${chartH}`}
+                            preserveAspectRatio="none"
+                            role="img"
+                            aria-label={`Monthly steps from ${firstMonth} to ${lastMonth}, peaking in ${peakPoint.month} at ${peakPoint.thousands}k and dipping in ${lowPoint.month} at ${lowPoint.thousands}k`}
+                        >
+                            <defs>
+                                <linearGradient id="pace-area-fill" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.18" />
+                                    <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0.01" />
+                                </linearGradient>
+                            </defs>
+                            {yTicks.map((t) => (
+                                <line
+                                    class="pace-gridline"
+                                    x1={padX}
+                                    y1={yFor(t)}
+                                    x2={chartW - padX}
+                                    y2={yFor(t)}
+                                    vector-effect="non-scaling-stroke"
+                                />
+                            ))}
+                            <path d={areaPath} fill="url(#pace-area-fill)" />
+                            <path class="pace-line" d={linePath} fill="none" vector-effect="non-scaling-stroke" />
+                        </svg>
+
+                        <span class="pace-crosshair" data-pace-crosshair aria-hidden="true" />
+
+                        {points.map((pt) => (
+                            <span
+                                class="pace-dot"
+                                data-pace-dot={pt.idx}
+                                style={`left: ${pt.leftPct}%; top: ${pt.topPct}%;`}
+                                aria-hidden="true"
+                            />
+                        ))}
+
+                        <div class="pace-hits" role="group" aria-label="Inspect monthly step totals">
+                            {monthSlots.map((slot) =>
+                                slot.hasData ? (
+                                    <button
+                                        type="button"
+                                        class="pace-hit"
+                                        data-pace-hit={slot.idx}
+                                        data-month={slot.fullMonth}
+                                        data-steps={`${slot.thousands}k`}
+                                        data-meta={`${slot.dailyLabel} · ${slot.distanceLabel}`}
+                                        data-x={slot.leftPct}
+                                        data-y={slot.topPct}
+                                        aria-label={`${slot.fullMonth}: ${slot.thousands}k steps, ${slot.dailyLabel}, ${slot.distanceLabel}`}
+                                    />
+                                ) : (
+                                    <span class="pace-hit pace-hit--empty" data-pace-empty aria-hidden="true" />
+                                )
+                            )}
+                        </div>
+
+                        <div class="pace-tooltip" data-pace-tooltip role="status" aria-live="polite">
+                            <div class="pace-tooltip-top">
+                                <span class="pace-tooltip-month" data-pace-month />
+                                <span class="pace-tooltip-steps" data-pace-steps />
+                            </div>
+                            <div class="pace-tooltip-meta" data-pace-meta />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pace-x-axis" aria-hidden="true">
+                    <span>Jan</span>
+                    <span>Apr</span>
+                    <span>Jul</span>
+                    <span>Dec</span>
+                </div>
+            </div>
+        </section>
+
+        {/* Card 2: Bouldering (sessions hero + tops/flashed split + grade pyramid) */}
+        <section class="card-surface stat-card" aria-labelledby="card-boulder-title">
+            <div class="card-head">
+                <span class="card-badge" aria-hidden="true">
+                    <svg class="card-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+                    </svg>
+                </span>
+                <h3 class="card-title" id="card-boulder-title">{boulderStat.label}</h3>
+            </div>
+
+            <div class="steps-hero">
+                <div>
+                    <div class="card-kpi">{boulderStat.sessions}</div>
+                    <div class="card-sub">sessions</div>
+                </div>
+
+                <dl class="steps-secondary">
+                    <div class="steps-metric">
+                        <dd class="steps-metric-val">{totalTops}</dd>
+                        <dt class="steps-metric-label">tops</dt>
+                    </div>
+                    <div class="steps-metric">
+                        <dd class="steps-metric-val steps-metric-val--flash">
+                            <svg class="flash-icon" viewBox="0 0 12 14" aria-hidden="true">
+                                <path d="M7.2 1L2 8h4.2L4.8 13 10 6H5.8L7.2 1Z" fill="currentColor" />
+                            </svg>
+                            {totalFlashes}
+                        </dd>
+                        <dt class="steps-metric-label">flashed</dt>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="card-section pyramid-section">
+                <div class="sub-head">
+                    <span>Grade pyramid</span>
+                    <span class="pyramid-legend" aria-hidden="true">
+                        <span class="legend-item"><i class="legend-dot legend-dot--flash" />Flashed</span>
+                        <span class="legend-item"><i class="legend-dot legend-dot--tops" />Tops</span>
+                    </span>
+                </div>
+
+                <div class="pyramid-plot" data-pyramid>
+                    <div class="grade-pyramid" role="group" aria-label="Inspect bouldering tops and flashes by grade">
+                        {gradesDescending.map((item, idx) => {
+                            const topsPct = +((item.tops / maxTops) * 100).toFixed(2);
+                            const flashOfTopsPct = item.tops > 0 ? +((item.flashes / item.tops) * 100).toFixed(2) : 0;
+                            const rowFlashPct = item.tops > 0 ? Math.round((item.flashes / item.tops) * 100) : 0;
+                            const metaText = item.flashes > 0
+                                ? `${item.flashes} flashed · ${rowFlashPct}%`
+                                : '0 flashed';
+                            const topsLabel = `${item.tops} ${item.tops === 1 ? 'top' : 'tops'}`;
+                            return (
+                                <button
+                                    type="button"
+                                    class="pyramid-row"
+                                    data-pyramid-row={idx}
+                                    data-grade={item.grade}
+                                    data-tops={topsLabel}
+                                    data-meta={metaText}
+                                    aria-label={`${item.grade}: ${topsLabel}, ${metaText}`}
+                                >
+                                    <span class="pyramid-grade">{item.grade}</span>
+                                    <span class="pyramid-lane" aria-hidden="true">
+                                        {item.tops > 0 && (
+                                            <span class="pyramid-bar" style={`width: max(6px, ${topsPct}%)`}>
+                                                {item.flashes > 0 && (
+                                                    <span class="pyramid-flash" style={`width: ${flashOfTopsPct}%`} />
+                                                )}
+                                            </span>
+                                        )}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div class="pace-tooltip pyramid-tooltip" data-pyramid-tooltip role="status" aria-live="polite">
+                        <div class="pace-tooltip-top">
+                            <span class="pace-tooltip-month" data-pyramid-grade />
+                            <span class="pace-tooltip-steps" data-pyramid-tops />
+                        </div>
+                        <div class="pace-tooltip-meta" data-pyramid-meta />
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</ContentWithHeading>
+
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: var(--space-lg);
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .stat-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+        padding: var(--space-lg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-contact);
+        color: var(--color-ink);
+        min-width: 0;
+    }
+
+    .card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .card-title {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        color: var(--color-ink-2);
+    }
+
+    .card-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        margin: -6px 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-nav-pill);
+        color: var(--color-nav-active);
+        flex-shrink: 0;
+    }
+
+    .card-icon {
+        flex-shrink: 0;
+    }
+
+    .card-kpi {
+        font-family: var(--font-display);
+        font-size: clamp(2.25rem, 2.5vw + 1rem, 2.95rem);
+        font-weight: var(--display-weight);
+        letter-spacing: var(--tracking-display);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink);
+    }
+
+    .card-sub {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--color-muted);
+        margin-top: 4px;
+    }
+
+    .card-section {
+        display: grid;
+        gap: var(--space-md);
+        padding-top: var(--space-md);
+        border-top: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .sub-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    /* Card 1: Walking hero + secondary readouts */
+    .steps-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-md);
+    }
+
+    .steps-secondary {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-lg);
+        margin: 0;
+    }
+
+    .steps-metric {
+        display: grid;
+        gap: 4px;
+        text-align: right;
+    }
+
+    .steps-metric + .steps-metric {
+        padding-left: var(--space-lg);
+        border-left: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .steps-metric-val {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.25rem, 1vw + 0.85rem, 1.5rem);
+        font-weight: var(--display-weight);
+        letter-spacing: var(--tracking-display);
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink);
+    }
+
+    .steps-metric-label {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--color-muted);
+    }
+
+    /* Monthly pace chart */
+    .pace-section {
+        gap: var(--space-sm);
+    }
+
+    .pace-chart {
+        display: grid;
+        grid-template-columns: 2.3rem minmax(0, 1fr);
+        gap: var(--space-xs);
+        align-items: stretch;
+        padding-top: 4px;
+    }
+
+    .pace-y-axis {
+        position: relative;
+        height: 188px;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--color-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pace-y-axis span {
+        position: absolute;
+        right: 0;
+        transform: translateY(-50%);
+    }
+
+    .pace-plot {
+        position: relative;
+        height: 188px;
+    }
+
+    .pace-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .pace-gridline {
+        stroke: color-mix(in oklab, var(--color-rule) 75%, transparent);
+        stroke-width: 1;
+    }
+
+    .pace-line {
+        stroke: var(--color-mark);
+        stroke-width: 2.25;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .pace-dot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--color-accent);
+        border: 2px solid var(--color-plate);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 2;
+        transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .pace-dot.is-active {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    .pace-crosshair {
+        position: absolute;
+        top: 5.8%;
+        bottom: 9.6%;
+        left: var(--tip-x, 50%);
+        width: 1px;
+        background: color-mix(in oklab, var(--color-accent) 45%, transparent);
+        transform: translateX(-50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 140ms var(--ease-out), left 120ms var(--ease-out);
+    }
+
+    .pace-crosshair.is-visible {
+        opacity: 1;
+    }
+
+    .pace-hits {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        z-index: 3;
+    }
+
+    .pace-hit {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        margin: 0;
+        cursor: crosshair;
+        outline: none;
+    }
+
+    .pace-hit--empty {
+        cursor: default;
+    }
+
+    .pace-hit:focus-visible {
+        background: color-mix(in oklab, var(--color-accent) 7%, transparent);
+        border-radius: 4px;
+    }
+
+    .pace-tooltip {
+        position: absolute;
+        left: clamp(78px, var(--tip-x, 50%), calc(100% - 78px));
+        top: var(--tip-y, 50%);
+        transform: translate(-50%, calc(-100% - 18px));
+        min-width: 148px;
+        padding: 7px 10px;
+        border-radius: var(--radius-pill);
+        background: var(--color-nav-bg);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        backdrop-filter: blur(10px) saturate(1.2);
+        border: 1px solid var(--color-nav-border);
+        box-shadow: var(--shadow-nav);
+        pointer-events: none;
+        opacity: 0;
+        z-index: 4;
+        transition: opacity 140ms var(--ease-out), left 120ms var(--ease-out), top 120ms var(--ease-out);
+    }
+
+    .pace-tooltip.is-visible {
+        opacity: 1;
+    }
+
+    .pace-tooltip-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        font-size: var(--text-xs);
+        line-height: 1.25;
+    }
+
+    .pace-tooltip-month {
+        font-family: var(--font-body);
+        font-weight: 500;
+        color: var(--color-ink);
+        white-space: nowrap;
+    }
+
+    .pace-tooltip-steps {
+        font-family: var(--font-mono);
+        font-weight: 500;
+        color: var(--color-accent);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pace-tooltip-meta {
+        margin-top: 2px;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        line-height: 1.3;
+        color: var(--color-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pace-dot,
+        .pace-crosshair,
+        .pace-tooltip {
+            transition: none;
+        }
+    }
+
+    .pace-x-axis {
+        display: flex;
+        justify-content: space-between;
+        padding-left: calc(2.3rem + var(--space-xs));
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--color-muted);
+    }
+
+    /* Card 2: Bouldering grade pyramid (Toplogger-inspired two-tone bars) */
+    .steps-metric-val--flash {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+
+    .flash-icon {
+        width: 0.62em;
+        height: 0.72em;
+        color: var(--color-accent);
+        flex-shrink: 0;
+    }
+
+    .pyramid-section {
+        gap: var(--space-sm);
+    }
+
+    .pyramid-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        display: inline-block;
+    }
+
+    .legend-dot--flash {
+        background: var(--color-accent);
+    }
+
+    .legend-dot--tops {
+        background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+    }
+
+    .pyramid-plot {
+        position: relative;
+        padding-top: 2px;
+    }
+
+    .grade-pyramid {
+        display: grid;
+        gap: 2px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pyramid-row {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        width: 100%;
+        padding: 5.5px 6px;
+        margin: 0 -6px;
+        border-radius: var(--radius-pill);
+        display: grid;
+        grid-template-columns: 2.6rem minmax(0, 1fr);
+        align-items: center;
+        column-gap: var(--space-sm);
+        text-align: left;
+        cursor: pointer;
+        transition: opacity 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .pyramid-row:focus-visible {
+        outline: 1.5px solid var(--color-focus);
+        outline-offset: 1px;
+    }
+
+    .pyramid-plot.has-active .pyramid-row:not(.is-active) {
+        opacity: 0.45;
+    }
+
+    .pyramid-row.is-active {
+        background: color-mix(in oklab, var(--color-ink) 3.5%, transparent);
+    }
+
+    .pyramid-grade {
+        font-size: var(--text-xs);
+        color: var(--color-ink-2);
+        letter-spacing: -0.01em;
+    }
+
+    .pyramid-lane {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .pyramid-bar {
+        display: flex;
+        height: 10px;
+        border-radius: 4px;
+        background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+        overflow: hidden;
+        transition: background-color 150ms var(--ease-out);
+    }
+
+    .pyramid-flash {
+        display: block;
+        height: 100%;
+        background: var(--color-accent);
+        transition: background-color 150ms var(--ease-out);
+    }
+
+    .pyramid-row.is-active .pyramid-bar {
+        background: color-mix(in oklab, var(--color-accent) 26%, transparent);
+    }
+
+    .pyramid-row.is-active .pyramid-flash {
+        background: var(--color-mark);
+    }
+
+    .pyramid-tooltip {
+        left: clamp(78px, var(--tip-x, 50%), calc(100% - 78px));
+        top: var(--tip-y, 0px);
+        transform: translate(-50%, calc(-100% - 10px));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pyramid-row,
+        .pyramid-bar,
+        .pyramid-flash {
+            transition: none;
+        }
+    }
+
+    @media (max-width: 58rem) {
+        .stats-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 34rem) {
+        .stat-card {
+            padding: var(--space-md);
+        }
+    }
+</style>
+
+<script>
+    const initPaceCharts = () => {
+        document.querySelectorAll<HTMLElement>('[data-pace-plot]').forEach((plot) => {
+            if (plot.dataset.paceReady) return;
+            plot.dataset.paceReady = 'true';
+
+            const hits = Array.from(plot.querySelectorAll<HTMLButtonElement>('[data-pace-hit]'));
+            const dots = Array.from(plot.querySelectorAll<HTMLElement>('[data-pace-dot]'));
+            const crosshair = plot.querySelector<HTMLElement>('[data-pace-crosshair]');
+            const tooltip = plot.querySelector<HTMLElement>('[data-pace-tooltip]');
+            const monthEl = plot.querySelector<HTMLElement>('[data-pace-month]');
+            const stepsEl = plot.querySelector<HTMLElement>('[data-pace-steps]');
+            const metaEl = plot.querySelector<HTMLElement>('[data-pace-meta]');
+
+            const activate = (hit: HTMLButtonElement) => {
+                const idx = hit.dataset.paceHit;
+                plot.style.setProperty('--tip-x', `${hit.dataset.x}%`);
+                plot.style.setProperty('--tip-y', `${hit.dataset.y}%`);
+                if (monthEl) monthEl.textContent = hit.dataset.month ?? '';
+                if (stepsEl) stepsEl.textContent = hit.dataset.steps ?? '';
+                if (metaEl) metaEl.textContent = hit.dataset.meta ?? '';
+
+                dots.forEach((dot) => dot.classList.toggle('is-active', dot.dataset.paceDot === idx));
+                crosshair?.classList.add('is-visible');
+                tooltip?.classList.add('is-visible');
+            };
+
+            const clear = () => {
+                dots.forEach((dot) => dot.classList.remove('is-active'));
+                crosshair?.classList.remove('is-visible');
+                tooltip?.classList.remove('is-visible');
+            };
+
+            hits.forEach((hit) => {
+                hit.addEventListener('pointerenter', () => activate(hit));
+                hit.addEventListener('focus', () => activate(hit));
+                hit.addEventListener('click', () => activate(hit));
+            });
+
+            plot.querySelectorAll<HTMLElement>('[data-pace-empty]').forEach((empty) => {
+                empty.addEventListener('pointerenter', clear);
+            });
+
+            plot.addEventListener('pointerleave', clear);
+            plot.addEventListener('focusout', (event) => {
+                if (!plot.contains(event.relatedTarget as Node | null)) clear();
+            });
+            plot.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    clear();
+                    (document.activeElement as HTMLElement | null)?.blur();
+                }
+            });
+        });
+    };
+
+    const initGradePyramids = () => {
+        document.querySelectorAll<HTMLElement>('[data-pyramid]').forEach((plot) => {
+            if (plot.dataset.pyramidReady) return;
+            plot.dataset.pyramidReady = 'true';
+
+            const rows = Array.from(plot.querySelectorAll<HTMLButtonElement>('[data-pyramid-row]'));
+            const tooltip = plot.querySelector<HTMLElement>('[data-pyramid-tooltip]');
+            const gradeEl = plot.querySelector<HTMLElement>('[data-pyramid-grade]');
+            const topsEl = plot.querySelector<HTMLElement>('[data-pyramid-tops]');
+            const metaEl = plot.querySelector<HTMLElement>('[data-pyramid-meta]');
+
+            const activate = (row: HTMLButtonElement) => {
+                const idx = row.dataset.pyramidRow;
+                const bar = row.querySelector<HTMLElement>('.pyramid-bar');
+                const plotRect = plot.getBoundingClientRect();
+                const rowRect = row.getBoundingClientRect();
+                const barRect = bar?.getBoundingClientRect();
+                const tipX = barRect
+                    ? barRect.left - plotRect.left + barRect.width * 0.65
+                    : rowRect.width * 0.5;
+                const tipY = rowRect.top - plotRect.top;
+
+                plot.style.setProperty('--tip-x', `${Math.round(tipX)}px`);
+                plot.style.setProperty('--tip-y', `${Math.round(tipY)}px`);
+                if (gradeEl) gradeEl.textContent = row.dataset.grade ?? '';
+                if (topsEl) topsEl.textContent = row.dataset.tops ?? '';
+                if (metaEl) metaEl.textContent = row.dataset.meta ?? '';
+
+                plot.classList.add('has-active');
+                rows.forEach((r) => r.classList.toggle('is-active', r.dataset.pyramidRow === idx));
+                tooltip?.classList.add('is-visible');
+            };
+
+            const clear = () => {
+                plot.classList.remove('has-active');
+                rows.forEach((r) => r.classList.remove('is-active'));
+                tooltip?.classList.remove('is-visible');
+            };
+
+            rows.forEach((row) => {
+                row.addEventListener('pointerenter', () => activate(row));
+                row.addEventListener('focus', () => activate(row));
+                row.addEventListener('click', () => activate(row));
+            });
+
+            plot.addEventListener('pointerleave', clear);
+            plot.addEventListener('focusout', (event) => {
+                if (!plot.contains(event.relatedTarget as Node | null)) clear();
+            });
+            plot.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    clear();
+                    (document.activeElement as HTMLElement | null)?.blur();
+                }
+            });
+        });
+    };
+
+    const initStats = () => {
+        initPaceCharts();
+        initGradePyramids();
+    };
+
+    initStats();
+    document.addEventListener('astro:page-load', initStats);
+</script>
