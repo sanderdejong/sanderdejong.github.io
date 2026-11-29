@@ -4,6 +4,7 @@ import ContentWithHeading from '../components/ContentWithHeading.astro';
 import AboutSection from '../components/AboutSection.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
 import PhotographySection from '../components/PhotographySection.astro';
+import StatsSection from '../components/StatsSection.astro';
 import ContactSection from '../components/ContactSection.astro';
 
 const siteUrl = Astro.site?.toString() ?? 'https://sanderdejong.dev/';
@@ -76,6 +77,7 @@ const structuredData = {
         <AboutSection />
         <ProjectsSection />
         <PhotographySection />
+        <StatsSection />
         <ContactSection />
     </div>
 </BaseLayout>
