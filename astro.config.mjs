@@ -8,6 +8,12 @@ export default defineConfig({
   site: 'https://sanderdejong.dev',
   security: {
     csp: {
+      scriptDirective: {
+        resources: [
+          "'self'",
+          'https://static.cloudflareinsights.com',
+        ],
+      },
       styleDirective: {
         resources: [
           { resource: "'self'", kind: 'element' },
