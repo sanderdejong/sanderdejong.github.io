@@ -173,6 +173,8 @@ const projects: Project[] = [
     </ContentWithHeading>
 
 <script>
+    import { SLIDE_DURATION_MS, easeSlide } from '../utils/slideMotion';
+
     const initProjectsCarousel = () => {
         const carousel = document.querySelector<HTMLElement>('[data-projects-carousel]');
         const track = document.querySelector<HTMLElement>('[data-projects-track]');
@@ -190,7 +192,14 @@ const projects: Project[] = [
         const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         let activeIndex = 0;
-        let targetIndex: number | null = null;
+        let animRafId = 0;
+
+        const cancelSlideAnimation = () => {
+            if (!animRafId) return;
+            window.cancelAnimationFrame(animRafId);
+            animRafId = 0;
+            delete track.dataset.sliding;
+        };
 
         const announceSlide = (index: number) => {
             if (!statusEl) return;
@@ -238,14 +247,37 @@ const projects: Project[] = [
             renderSlides(clamped);
             renderDots(clamped);
             announceSlide(clamped);
+            cancelSlideAnimation();
+
             const targetLeft = slides[clamped].offsetLeft - slides[0].offsetLeft;
-            const reduced = prefersReducedMotion();
-            targetIndex = reduced ? null : clamped;
-            track.scrollTo({
-                left: targetLeft,
-                behavior: reduced ? 'auto' : 'smooth',
-            });
-            if (reduced) renderButtons(clamped);
+            const startLeft = track.scrollLeft;
+
+            if (prefersReducedMotion() || Math.abs(targetLeft - startLeft) < 1) {
+                track.scrollLeft = targetLeft;
+                renderButtons(clamped);
+                return;
+            }
+
+            const startTime = performance.now();
+            track.dataset.sliding = 'true';
+
+            const step = (now: number) => {
+                const progress = Math.min(1, (now - startTime) / SLIDE_DURATION_MS);
+                const currentTarget = slides[clamped].offsetLeft - slides[0].offsetLeft;
+                track.scrollLeft = startLeft + (currentTarget - startLeft) * easeSlide(progress);
+
+                if (progress < 1) {
+                    animRafId = window.requestAnimationFrame(step);
+                    return;
+                }
+
+                animRafId = 0;
+                track.scrollLeft = currentTarget;
+                delete track.dataset.sliding;
+                renderButtons(clamped);
+            };
+
+            animRafId = window.requestAnimationFrame(step);
         };
 
         renderSlides(0);
@@ -253,6 +285,9 @@ const projects: Project[] = [
         prevBtn?.addEventListener('click', () => scrollToIndex(activeIndex - 1));
         nextBtn?.addEventListener('click', () => scrollToIndex(activeIndex + 1));
         dots.forEach((btn, i) => btn.addEventListener('click', () => scrollToIndex(i)));
+
+        track.addEventListener('wheel', cancelSlideAnimation, { passive: true });
+        track.addEventListener('touchstart', cancelSlideAnimation, { passive: true });
 
         carousel.addEventListener('keydown', (event) => {
             if (event.key === 'ArrowLeft') {
@@ -266,25 +301,19 @@ const projects: Project[] = [
 
         let rafId = 0;
         track.addEventListener('scroll', () => {
-            if (rafId) return;
+            if (animRafId || rafId) return;
             rafId = window.requestAnimationFrame(() => {
                 rafId = 0;
+                if (animRafId) return;
                 const slideWidth = track.clientWidth;
                 if (slideWidth <= 0) return;
                 const current = Math.round(track.scrollLeft / slideWidth);
-                if (targetIndex !== null) {
-                    if (current === targetIndex) {
-                        targetIndex = null;
-                        renderState(current);
-                    }
-                    return;
-                }
                 renderState(current, true);
             });
         }, { passive: true });
 
         track.addEventListener('scrollend', () => {
-            targetIndex = null;
+            if (animRafId) return;
             const slideWidth = track.clientWidth;
             if (slideWidth > 0) {
                 renderState(Math.round(track.scrollLeft / slideWidth));
@@ -322,6 +351,10 @@ const projects: Project[] = [
 
     .projects-track::-webkit-scrollbar {
         display: none;
+    }
+
+    .projects-track[data-sliding="true"] {
+        scroll-snap-type: none;
     }
 
     .project-slide {
@@ -514,7 +547,7 @@ const projects: Project[] = [
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: var(--space-sm);
+        gap: var(--space-xs);
     }
 
     .projects-btn {
@@ -525,13 +558,17 @@ const projects: Project[] = [
         height: 2.75rem;
         padding: 0;
         border: 0;
+        border-radius: var(--radius-pill);
         background: transparent;
         color: var(--color-ink);
         cursor: pointer;
         transition:
             color var(--dur-micro) var(--ease-out),
-            transform var(--dur-micro) var(--ease-out),
             opacity var(--dur-short) var(--ease-out);
+    }
+
+    .projects-btn svg {
+        transition: transform var(--dur-micro) var(--ease-out);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -539,17 +576,20 @@ const projects: Project[] = [
             color: var(--color-mark);
         }
 
-        .projects-btn[data-projects-prev]:hover:not(:disabled) {
+        .projects-btn[data-projects-prev]:hover:not(:disabled) svg {
             transform: translateX(-2px);
         }
 
-        .projects-btn[data-projects-next]:hover:not(:disabled) {
+        .projects-btn[data-projects-next]:hover:not(:disabled) svg {
             transform: translateX(2px);
         }
     }
 
     .projects-btn:active:not(:disabled) {
         color: var(--color-accent-deep);
+    }
+
+    .projects-btn:active:not(:disabled) svg {
         transform: none;
     }
 
@@ -572,10 +612,11 @@ const projects: Project[] = [
 
     .projects-dot {
         position: relative;
-        width: 2.75rem;
+        width: 2.25rem;
         height: 2.75rem;
         padding: 0;
         border: 0;
+        border-radius: var(--radius-pill);
         background: transparent;
         cursor: pointer;
     }
@@ -585,13 +626,14 @@ const projects: Project[] = [
         position: absolute;
         inset: 0;
         margin: auto;
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
+        width: 1.25rem;
+        height: 0.25rem;
+        border-radius: 2px;
         background: var(--color-muted);
+        transform: scaleX(0.5);
         transition:
-            background-color var(--dur-micro) var(--ease-out),
-            transform var(--dur-micro) var(--ease-out);
+            background-color var(--dur-short) var(--ease-out),
+            transform var(--dur-short) var(--ease-out);
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -602,7 +644,7 @@ const projects: Project[] = [
 
     .projects-dot[aria-current="true"]::before {
         background: var(--color-mark);
-        transform: scale(1.25);
+        transform: scaleX(1);
     }
 
     .projects-dot:focus-visible {
@@ -614,13 +656,13 @@ const projects: Project[] = [
         .project-link svg,
         .project-link span,
         .projects-btn,
+        .projects-btn svg,
         .projects-dot::before {
             transition: none;
         }
 
-        .projects-btn[data-projects-prev]:hover:not(:disabled),
-        .projects-btn[data-projects-next]:hover:not(:disabled),
-        .projects-dot[aria-current="true"]::before {
+        .projects-btn[data-projects-prev]:hover:not(:disabled) svg,
+        .projects-btn[data-projects-next]:hover:not(:disabled) svg {
             transform: none;
         }
     }

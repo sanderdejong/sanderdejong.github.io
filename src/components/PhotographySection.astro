@@ -119,6 +119,8 @@ const serializedCategories = await Promise.all(
     </ContentWithHeading>
 
 <script>
+    import { SLIDE_DURATION_MS, SLIDE_EASING } from '../utils/slideMotion';
+
     interface SerializedPhoto {
         id: string;
         title: string;
@@ -318,8 +320,8 @@ const serializedCategories = await Promise.all(
             mediaEl.querySelectorAll('[data-exiting="true"]').forEach((el) => el.remove());
 
             const distance = mediaEl.clientWidth + 32;
-            const duration = 640;
-            const easing = 'cubic-bezier(0.25, 0.65, 0.25, 1)';
+            const duration = SLIDE_DURATION_MS;
+            const easing = SLIDE_EASING;
             currentEl.dataset.exiting = 'true';
             currentEl.style.pointerEvents = 'none';
 
