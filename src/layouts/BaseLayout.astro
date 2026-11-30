@@ -376,6 +376,15 @@ const year = new Date().getFullYear();
     }
 </script>
 
+{import.meta.env.PROD && (
+    <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "e8887978d4214bdfb9d83eda22811653"}'
+    ></script>
+)}
+
 </body>
 </html>
 
