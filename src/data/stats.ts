@@ -1,3 +1,5 @@
+import boulderingSessions from './bouldering-sessions.json';
+
 export interface GradeCount {
     grade: string;
     tops: number;
@@ -10,20 +12,40 @@ export interface MonthlySteps {
     thousands: number;
 }
 
-// Placeholder figures for the current year — update these values whenever you want to refresh the stats.
-export const boulderStat = {
-    label: 'Bouldering',
-    sessions: 38,
-    grades: [
-        { grade: '5C+', tops: 34, flashes: 28 },
-        { grade: '6A', tops: 46, flashes: 31 },
-        { grade: '6A+', tops: 39, flashes: 21 },
-        { grade: '6B', tops: 32, flashes: 14 },
-        { grade: '6B+', tops: 19, flashes: 5 },
-        { grade: '6C', tops: 9, flashes: 2 },
-        { grade: '6C+', tops: 2, flashes: 0 },
-    ] satisfies readonly GradeCount[],
-} as const;
+const GRADE_STEPS = ['A', 'A+', 'B', 'B+', 'C', 'C+'];
+
+function gradeRank(grade: string): number {
+    const match = /^(\d+)([A-C]\+?)$/.exec(grade);
+    if (!match) return Number.MAX_SAFE_INTEGER;
+    return Number(match[1]) * 10 + GRADE_STEPS.indexOf(match[2]);
+}
+
+function buildBoulderStat(year: number) {
+    const prefix = `${year}-`;
+    const yearSessions = boulderingSessions.sessions.filter((session) => session.date.startsWith(prefix));
+    const byGrade = new Map<string, GradeCount>();
+
+    for (const session of yearSessions) {
+        for (const entry of session.grades) {
+            const current = byGrade.get(entry.grade) ?? { grade: entry.grade, tops: 0, flashes: 0 };
+            current.tops += entry.tops;
+            current.flashes += entry.flashes;
+            byGrade.set(entry.grade, current);
+        }
+    }
+
+    const grades = [...byGrade.values()].sort(
+        (a, b) => gradeRank(a.grade) - gradeRank(b.grade) || a.grade.localeCompare(b.grade),
+    );
+
+    return {
+        label: 'Bouldering' as const,
+        sessions: yearSessions.length,
+        grades: grades satisfies readonly GradeCount[],
+    };
+}
+
+export const boulderStat = buildBoulderStat(new Date().getFullYear());
 
 export const stepsStat = {
     label: 'Walking',
