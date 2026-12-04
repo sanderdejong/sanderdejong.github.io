@@ -42,7 +42,6 @@ const calendarMonths = [
 ] as const;
 
 const monthlyByShort = new Map(stepsStat.monthly.map((entry) => [entry.month, entry]));
-const currentYear = new Date().getFullYear();
 
 const monthSlots = calendarMonths.map((cal, idx) => {
     const x = +(padX + (idx / (calendarMonths.length - 1)) * plotW).toFixed(1);
@@ -54,15 +53,13 @@ const monthSlots = calendarMonths.map((cal, idx) => {
     }
 
     const y = yFor(entry.thousands);
-    const daysInMonth = new Date(currentYear, idx + 1, 0).getDate();
-    const daily = Math.round((entry.thousands * 1000) / daysInMonth);
 
     return {
         idx,
         month: cal.short,
         fullMonth: cal.full,
         thousands: entry.thousands,
-        dailyLabel: `${daily.toLocaleString('en-US')} / day`,
+        avgPerWalkLabel: `${entry.avgPerWalk.toLocaleString('en-US')} / walk`,
         distanceLabel: `${entry.distanceKm.toLocaleString('en-US')} km`,
         x,
         y,
@@ -137,7 +134,7 @@ const lowPoint = points.length > 0
     : null;
 const firstMonth = stepsStat.monthly[0]?.month ?? 'Jan';
 const lastMonth = stepsStat.monthly[stepsStat.monthly.length - 1]?.month ?? 'Dec';
-const formattedDaily = stepsStat.dailyAvg.toLocaleString('en-US');
+const formattedAvgPerWalk = stepsStat.avgPerWalk.toLocaleString('en-US');
 const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
 const chartAriaLabel =
     peakPoint && lowPoint
@@ -170,8 +167,8 @@ const chartAriaLabel =
 
                 <dl class="steps-secondary">
                     <div class="steps-metric">
-                        <dd class="steps-metric-val">{formattedDaily}</dd>
-                        <dt class="steps-metric-label">avg / day</dt>
+                        <dd class="steps-metric-val">{formattedAvgPerWalk}</dd>
+                        <dt class="steps-metric-label">avg / walk</dt>
                     </div>
                     <div class="steps-metric">
                         <dd class="steps-metric-val">{formattedDistance} km</dd>
@@ -240,10 +237,10 @@ const chartAriaLabel =
                                         data-pace-hit={slot.idx}
                                         data-month={slot.fullMonth}
                                         data-steps={`${slot.thousands}k`}
-                                        data-meta={`${slot.dailyLabel} · ${slot.distanceLabel}`}
+                                        data-meta={`${slot.avgPerWalkLabel} · ${slot.distanceLabel}`}
                                         data-x={slot.leftPct}
                                         data-y={slot.topPct}
-                                        aria-label={`${slot.fullMonth}: ${slot.thousands}k steps, ${slot.dailyLabel}, ${slot.distanceLabel}`}
+                                        aria-label={`${slot.fullMonth}: ${slot.thousands}k steps, ${slot.avgPerWalkLabel}, ${slot.distanceLabel}`}
                                     />
                                 ) : (
                                     <span class="pace-hit pace-hit--empty" data-pace-empty aria-hidden="true" />

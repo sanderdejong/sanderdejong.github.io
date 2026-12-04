@@ -11,6 +11,7 @@ export interface MonthlySteps {
     month: string;
     /** Steps in thousands (e.g. 76.6 = 76.6k steps). */
     thousands: number;
+    avgPerWalk: number;
     distanceKm: number;
 }
 
@@ -59,7 +60,7 @@ function buildStepsStat(now: Date) {
     const year = now.getFullYear();
     const prefix = `${year}-`;
     const yearActivities = stravaData.activities.filter((activity) => activity.date.startsWith(prefix));
-    const byMonth = new Map<number, { steps: number; distanceKm: number }>();
+    const byMonth = new Map<number, { steps: number; distanceKm: number; walks: number }>();
 
     let totalSteps = 0;
     let totalKm = 0;
@@ -72,9 +73,10 @@ function buildStepsStat(now: Date) {
         const monthIdx = Number(activity.date.slice(5, 7)) - 1;
         if (monthIdx < 0 || monthIdx > 11) continue;
 
-        const current = byMonth.get(monthIdx) ?? { steps: 0, distanceKm: 0 };
+        const current = byMonth.get(monthIdx) ?? { steps: 0, distanceKm: 0, walks: 0 };
         current.steps += steps;
         current.distanceKm += activity.distanceKm;
+        current.walks += 1;
         byMonth.set(monthIdx, current);
     }
 
@@ -85,17 +87,15 @@ function buildStepsStat(now: Date) {
         monthly.push({
             month: MONTH_SHORTS[monthIdx],
             thousands: entry ? +(entry.steps / 1_000).toFixed(1) : 0,
+            avgPerWalk: entry && entry.walks > 0 ? Math.round(entry.steps / entry.walks) : 0,
             distanceKm: entry ? Math.round(entry.distanceKm) : 0,
         });
     }
 
-    const startOfYear = new Date(year, 0, 1);
-    const daysElapsed = Math.max(1, Math.floor((now.getTime() - startOfYear.getTime()) / 86_400_000) + 1);
-
     return {
-        label: 'Walking' as const,
+        label: 'Logged walks' as const,
         value: formatStepTotal(totalSteps),
-        dailyAvg: Math.round(totalSteps / daysElapsed),
+        avgPerWalk: yearActivities.length > 0 ? Math.round(totalSteps / yearActivities.length) : 0,
         distanceKm: Math.round(totalKm),
         monthly: monthly satisfies readonly MonthlySteps[],
     };
