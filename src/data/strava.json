@@ -5,105 +5,120 @@
       "date": "2026-12-04",
       "distanceKm": 9.27,
       "movingTimeSec": 6250,
-      "elevationGainM": 5
+      "elevationGainM": 5,
+      "steps": 10166
     },
     {
       "id": "21215928629",
       "date": "2026-12-03",
       "distanceKm": 4.92,
       "movingTimeSec": 3242,
-      "elevationGainM": 11
+      "elevationGainM": 11,
+      "steps": 5610
     },
     {
       "id": "21187747834",
       "date": "2026-12-01",
       "distanceKm": 5.02,
       "movingTimeSec": 3303,
-      "elevationGainM": 11
+      "elevationGainM": 11,
+      "steps": 5368
     },
     {
       "id": "21175606381",
       "date": "2026-11-30",
       "distanceKm": 4.95,
       "movingTimeSec": 3433,
-      "elevationGainM": 11
+      "elevationGainM": 11,
+      "steps": 5586
     },
     {
       "id": "21153173837",
       "date": "2026-11-28",
       "distanceKm": 6.49,
       "movingTimeSec": 4622,
-      "elevationGainM": 3
+      "elevationGainM": 3,
+      "steps": 7744
     },
     {
       "id": "21141043079",
       "date": "2026-11-27",
       "distanceKm": 3.75,
       "movingTimeSec": 2647,
-      "elevationGainM": 0
+      "elevationGainM": 0,
+      "steps": 4126
     },
     {
       "id": "21130396851",
       "date": "2026-11-26",
       "distanceKm": 5.82,
       "movingTimeSec": 3964,
-      "elevationGainM": 5
+      "elevationGainM": 5,
+      "steps": 6358
     },
     {
       "id": "21118662313",
       "date": "2026-11-25",
       "distanceKm": 5.1,
       "movingTimeSec": 3498,
-      "elevationGainM": 3
+      "elevationGainM": 3,
+      "steps": 5810
     },
     {
       "id": "21106108767",
       "date": "2026-11-24",
       "distanceKm": 5.15,
       "movingTimeSec": 3571,
-      "elevationGainM": 5
+      "elevationGainM": 5,
+      "steps": 5806
     },
     {
       "id": "21093633539",
       "date": "2026-11-23",
       "distanceKm": 4.06,
       "movingTimeSec": 3072,
-      "elevationGainM": 3
+      "elevationGainM": 3,
+      "steps": 4684
     },
     {
       "id": "21024365927",
       "date": "2026-11-17",
       "distanceKm": 6.93,
       "movingTimeSec": 4451,
-      "elevationGainM": 9
+      "elevationGainM": 9,
+      "steps": 7376
     },
     {
       "id": "21010681703",
       "date": "2026-11-16",
       "distanceKm": 6.52,
       "movingTimeSec": 4347,
-      "elevationGainM": 3
+      "elevationGainM": 3,
+      "steps": 7056
     },
     {
       "id": "20975764164",
       "date": "2026-11-13",
       "distanceKm": 8.59,
       "movingTimeSec": 5719,
-      "elevationGainM": 10
+      "elevationGainM": 10,
+      "steps": 9218
     },
     {
       "id": "20958843265",
       "date": "2026-11-12",
       "distanceKm": 6.58,
       "movingTimeSec": 4112,
-      "elevationGainM": 6
+      "elevationGainM": 6,
+      "steps": 6786
     },
     {
       "id": "20845913615",
       "date": "2026-11-03",
       "distanceKm": 5.63,
       "movingTimeSec": 3942,
-      "elevationGainM": 11
+      "elevationGainM": 11,
+      "steps": 6068
     }
   ]
 }

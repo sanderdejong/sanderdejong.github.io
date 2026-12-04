@@ -7,14 +7,20 @@ export interface GradeCount {
     flashes: number;
 }
 
-export interface MonthlyWalk {
+export interface MonthlySteps {
     month: string;
+    /** Steps in thousands (e.g. 76.6 = 76.6k steps). */
+    thousands: number;
     distanceKm: number;
-    walks: number;
-    movingTimeSec: number;
 }
 
 const MONTH_SHORTS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+function formatStepTotal(steps: number): string {
+    if (steps >= 1_000_000) return `${(steps / 1_000_000).toFixed(2)}M`;
+    if (steps >= 1_000) return `${(steps / 1_000).toFixed(1)}k`;
+    return String(steps);
+}
 
 const GRADE_STEPS = ['A', 'A+', 'B', 'B+', 'C', 'C+'];
 
@@ -49,50 +55,50 @@ function buildBoulderStat(year: number) {
     };
 }
 
-function buildWalkingStat(year: number) {
+function buildStepsStat(now: Date) {
+    const year = now.getFullYear();
     const prefix = `${year}-`;
     const yearActivities = stravaData.activities.filter((activity) => activity.date.startsWith(prefix));
-    const byMonth = new Map<number, MonthlyWalk>();
+    const byMonth = new Map<number, { steps: number; distanceKm: number }>();
 
+    let totalSteps = 0;
     let totalKm = 0;
-    let totalMovingSec = 0;
 
     for (const activity of yearActivities) {
+        const steps = activity.steps ?? 0;
+        totalSteps += steps;
         totalKm += activity.distanceKm;
-        totalMovingSec += activity.movingTimeSec;
 
         const monthIdx = Number(activity.date.slice(5, 7)) - 1;
         if (monthIdx < 0 || monthIdx > 11) continue;
 
-        const current = byMonth.get(monthIdx) ?? {
-            month: MONTH_SHORTS[monthIdx],
-            distanceKm: 0,
-            walks: 0,
-            movingTimeSec: 0,
-        };
+        const current = byMonth.get(monthIdx) ?? { steps: 0, distanceKm: 0 };
+        current.steps += steps;
         current.distanceKm += activity.distanceKm;
-        current.walks += 1;
-        current.movingTimeSec += activity.movingTimeSec;
         byMonth.set(monthIdx, current);
     }
 
     const monthly = [...byMonth.entries()]
         .sort(([a], [b]) => a - b)
-        .map(([, entry]) => ({
-            ...entry,
-            distanceKm: +entry.distanceKm.toFixed(1),
+        .map(([monthIdx, entry]) => ({
+            month: MONTH_SHORTS[monthIdx],
+            thousands: +(entry.steps / 1_000).toFixed(1),
+            distanceKm: Math.round(entry.distanceKm),
         }));
+
+    const startOfYear = new Date(year, 0, 1);
+    const daysElapsed = Math.max(1, Math.floor((now.getTime() - startOfYear.getTime()) / 86_400_000) + 1);
 
     return {
         label: 'Walking' as const,
-        distanceKm: +totalKm.toFixed(1),
-        walks: yearActivities.length,
-        movingTimeSec: totalMovingSec,
-        monthly: monthly satisfies readonly MonthlyWalk[],
+        value: formatStepTotal(totalSteps),
+        dailyAvg: Math.round(totalSteps / daysElapsed),
+        distanceKm: Math.round(totalKm),
+        monthly: monthly satisfies readonly MonthlySteps[],
     };
 }
 
-const currentYear = new Date().getFullYear();
+const now = new Date();
 
-export const boulderStat = buildBoulderStat(currentYear);
-export const walkingStat = buildWalkingStat(currentYear);
+export const boulderStat = buildBoulderStat(now.getFullYear());
+export const stepsStat = buildStepsStat(now);
