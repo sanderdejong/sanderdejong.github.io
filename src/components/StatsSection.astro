@@ -74,46 +74,50 @@ const monthSlots = calendarMonths.map((cal, idx) => {
 
 const points = monthSlots.filter((slot) => slot.hasData);
 
-// Natural C2 cubic spline (minimum-curvature spline through every month, exact Bezier conversion).
+// Monotone cubic Hermite spline (Fritsch-Carlson) so flat zero stretches never overshoot.
 const smoothLinePath = (pts: { x: number; y: number }[]) => {
     const n = pts.length;
     if (n < 2) return pts.map((p) => `M ${p.x} ${p.y}`).join(' ');
     if (n === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
 
-    const h: number[] = [];
-    const rhs: number[] = new Array(n).fill(0);
-    for (let i = 0; i < n - 1; i++) h.push(pts[i + 1].x - pts[i].x);
+    const dx: number[] = [];
+    const slopes: number[] = [];
+    for (let i = 0; i < n - 1; i++) {
+        const h = pts[i + 1].x - pts[i].x;
+        dx.push(h);
+        slopes.push((pts[i + 1].y - pts[i].y) / h);
+    }
+
+    const m = new Array(n).fill(0);
+    m[0] = slopes[0];
+    m[n - 1] = slopes[n - 2];
     for (let i = 1; i < n - 1; i++) {
-        rhs[i] = 3 * ((pts[i + 1].y - pts[i].y) / h[i] - (pts[i].y - pts[i - 1].y) / h[i - 1]);
+        m[i] = slopes[i - 1] * slopes[i] <= 0 ? 0 : (slopes[i - 1] + slopes[i]) / 2;
     }
 
-    // Solve tridiagonal system for second derivatives c[i] (natural boundary: c[0] = c[n-1] = 0).
-    const l = new Array(n).fill(1);
-    const mu = new Array(n).fill(0);
-    const z = new Array(n).fill(0);
-    for (let i = 1; i < n - 1; i++) {
-        l[i] = 2 * (pts[i + 1].x - pts[i - 1].x) - h[i - 1] * mu[i - 1];
-        mu[i] = h[i] / l[i];
-        z[i] = (rhs[i] - h[i - 1] * z[i - 1]) / l[i];
+    for (let i = 0; i < n - 1; i++) {
+        if (slopes[i] === 0) {
+            m[i] = 0;
+            m[i + 1] = 0;
+        } else {
+            const a = m[i] / slopes[i];
+            const b = m[i + 1] / slopes[i];
+            const mag = Math.hypot(a, b);
+            if (mag > 3) {
+                const t = 3 / mag;
+                m[i] = t * a * slopes[i];
+                m[i + 1] = t * b * slopes[i];
+            }
+        }
     }
 
-    const c = new Array(n).fill(0);
-    const b = new Array(n - 1).fill(0);
-    for (let i = n - 2; i >= 0; i--) {
-        c[i] = z[i] - mu[i] * c[i + 1];
-        b[i] = (pts[i + 1].y - pts[i].y) / h[i] - (h[i] * (c[i + 1] + 2 * c[i])) / 3;
-    }
-
-    // Convert each cubic polynomial S_i(t) on [x_i, x_{i+1}] to exact cubic Bezier control points.
     let d = `M ${pts[0].x} ${pts[0].y}`;
     for (let i = 0; i < n - 1; i++) {
-        const hi = h[i];
-        const slope0 = b[i];
-        const slope1 = b[i] + hi * (c[i] + c[i + 1]);
-        const cp1x = +(pts[i].x + hi / 3).toFixed(2);
-        const cp1y = +(pts[i].y + (slope0 * hi) / 3).toFixed(2);
-        const cp2x = +(pts[i + 1].x - hi / 3).toFixed(2);
-        const cp2y = +(pts[i + 1].y - (slope1 * hi) / 3).toFixed(2);
+        const h = dx[i];
+        const cp1x = +(pts[i].x + h / 3).toFixed(2);
+        const cp1y = +(pts[i].y + (m[i] * h) / 3).toFixed(2);
+        const cp2x = +(pts[i + 1].x - h / 3).toFixed(2);
+        const cp2y = +(pts[i + 1].y - (m[i + 1] * h) / 3).toFixed(2);
         d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
     }
     return d;

@@ -78,13 +78,16 @@ function buildStepsStat(now: Date) {
         byMonth.set(monthIdx, current);
     }
 
-    const monthly = [...byMonth.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([monthIdx, entry]) => ({
+    const currentMonthIdx = now.getMonth();
+    const monthly: MonthlySteps[] = [];
+    for (let monthIdx = 0; monthIdx <= currentMonthIdx; monthIdx++) {
+        const entry = byMonth.get(monthIdx);
+        monthly.push({
             month: MONTH_SHORTS[monthIdx],
-            thousands: +(entry.steps / 1_000).toFixed(1),
-            distanceKm: Math.round(entry.distanceKm),
-        }));
+            thousands: entry ? +(entry.steps / 1_000).toFixed(1) : 0,
+            distanceKm: entry ? Math.round(entry.distanceKm) : 0,
+        });
+    }
 
     const startOfYear = new Date(year, 0, 1);
     const daysElapsed = Math.max(1, Math.floor((now.getTime() - startOfYear.getTime()) / 86_400_000) + 1);
