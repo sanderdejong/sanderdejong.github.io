@@ -1,6 +1,6 @@
 ---
 import ContentWithHeading from './ContentWithHeading.astro';
-import { boulderStat, stepsStat } from '../data/stats';
+import { boulderStat, walkingStat } from '../data/stats';
 
 const MAX_PYRAMID_ROWS = 7;
 const totalTops = boulderStat.grades.reduce((sum, g) => sum + g.tops, 0);
@@ -8,7 +8,10 @@ const totalFlashes = boulderStat.grades.reduce((sum, g) => sum + g.flashes, 0);
 const gradesDescending = [...boulderStat.grades].reverse().slice(0, MAX_PYRAMID_ROWS);
 const maxTops = Math.max(...gradesDescending.map((g) => g.tops), 1);
 
-// Monthly steps line chart geometry.
+const formatDuration = (sec: number) =>
+    sec < 3600 ? `${Math.round(sec / 60)} m` : `${(sec / 3600).toFixed(1)} h`;
+
+// Monthly walking distance line chart geometry.
 const chartW = 360;
 const chartH = 104;
 const padX = 10;
@@ -17,10 +20,12 @@ const padBottom = 10;
 const plotW = chartW - padX * 2;
 const plotH = chartH - padTop - padBottom;
 
-const yMin = 150;
-const yMax = 275;
+const maxMonthKm = Math.max(...walkingStat.monthly.map((entry) => entry.distanceKm), 0);
+const yStep = maxMonthKm <= 20 ? 10 : maxMonthKm <= 60 ? 25 : maxMonthKm <= 150 ? 50 : 100;
+const yMin = 0;
+const yMax = Math.max(yStep * 2, Math.ceil(maxMonthKm / yStep) * yStep);
 const ySpan = yMax - yMin;
-const yTicks = [250, 200, 150];
+const yTicks = [yMax, yMax / 2, 0];
 
 const yFor = (val: number) => +(padTop + (1 - (val - yMin) / ySpan) * plotH).toFixed(1);
 
@@ -39,32 +44,29 @@ const calendarMonths = [
     { short: 'Dec', full: 'December' },
 ] as const;
 
-const monthlyByShort = new Map<string, number>(stepsStat.monthly.map((entry) => [entry.month, entry.thousands]));
-const totalThousands = stepsStat.monthly.reduce((sum, entry) => sum + entry.thousands, 0);
-
-const currentYear = new Date().getFullYear();
+const monthlyByShort = new Map(walkingStat.monthly.map((entry) => [entry.month, entry]));
 
 const monthSlots = calendarMonths.map((cal, idx) => {
     const x = +(padX + (idx / (calendarMonths.length - 1)) * plotW).toFixed(1);
     const leftPct = +((x / chartW) * 100).toFixed(2);
-    const thousands = monthlyByShort.get(cal.short);
+    const entry = monthlyByShort.get(cal.short);
 
-    if (thousands == null) {
+    if (!entry) {
         return { idx, month: cal.short, fullMonth: cal.full, x, leftPct, hasData: false as const };
     }
 
-    const y = yFor(thousands);
-    const daysInMonth = new Date(currentYear, idx + 1, 0).getDate();
-    const daily = Math.round((thousands * 1000) / daysInMonth);
-    const distance = totalThousands > 0 ? Math.round((thousands / totalThousands) * stepsStat.distanceKm) : 0;
+    const y = yFor(entry.distanceKm);
+    const walksLabel = `${entry.walks} ${entry.walks === 1 ? 'walk' : 'walks'}`;
+    const timeLabel = formatDuration(entry.movingTimeSec);
 
     return {
         idx,
         month: cal.short,
         fullMonth: cal.full,
-        thousands,
-        dailyLabel: `${daily.toLocaleString('en-US')} / day`,
-        distanceLabel: `${distance.toLocaleString('en-US')} km`,
+        distanceKm: entry.distanceKm,
+        distanceLabel: `${entry.distanceKm.toFixed(1)} km`,
+        walksLabel,
+        timeLabel,
         x,
         y,
         leftPct,
@@ -120,21 +122,32 @@ const smoothLinePath = (pts: { x: number; y: number }[]) => {
     return d;
 };
 
-const linePath = smoothLinePath(points);
-const areaPath = `${linePath} L ${points[points.length - 1].x} ${chartH - padBottom} L ${points[0].x} ${chartH - padBottom} Z`;
+const linePath = points.length >= 2 ? smoothLinePath(points) : '';
+const areaPath =
+    points.length >= 2
+        ? `${linePath} L ${points[points.length - 1].x} ${chartH - padBottom} L ${points[0].x} ${chartH - padBottom} Z`
+        : '';
 
-const peakPoint = points.reduce((best, pt) => (pt.thousands > best.thousands ? pt : best), points[0]);
-const lowPoint = points.reduce((best, pt) => (pt.thousands < best.thousands ? pt : best), points[0]);
-const firstMonth = stepsStat.monthly[0]?.month ?? 'Jan';
-const lastMonth = stepsStat.monthly[stepsStat.monthly.length - 1]?.month ?? 'Nov';
-const formattedDaily = stepsStat.dailyAvg.toLocaleString('en-US');
-const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
+const peakPoint = points.length > 0
+    ? points.reduce((best, pt) => (pt.distanceKm > best.distanceKm ? pt : best), points[0])
+    : null;
+const lowPoint = points.length > 0
+    ? points.reduce((best, pt) => (pt.distanceKm < best.distanceKm ? pt : best), points[0])
+    : null;
+const firstMonth = walkingStat.monthly[0]?.month ?? 'Jan';
+const lastMonth = walkingStat.monthly[walkingStat.monthly.length - 1]?.month ?? 'Dec';
+const formattedDistance = walkingStat.distanceKm.toLocaleString('en-US', { maximumFractionDigits: 1 });
+const formattedDuration = formatDuration(walkingStat.movingTimeSec);
+const chartAriaLabel =
+    peakPoint && lowPoint
+        ? `Monthly walking distance from ${firstMonth} to ${lastMonth}, peaking in ${peakPoint.month} at ${peakPoint.distanceLabel} and dipping in ${lowPoint.month} at ${lowPoint.distanceLabel}`
+        : 'No walking activities logged yet this year';
 ---
 <ContentWithHeading id="stats">
     <h2 id="stats-heading">stats this year<span class="period">.</span></h2>
 
     <div class="stats-grid">
-        {/* Card 1: Walking (total + daily/distance readouts + monthly pace trend) */}
+        {/* Card 1: Walking (total distance + walks/time readouts + monthly distance trend) */}
         <section class="card-surface stat-card" aria-labelledby="card-steps-title">
             <div class="card-head">
                 <span class="card-badge" aria-hidden="true">
@@ -145,23 +158,23 @@ const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
                         <path d="M4 13h4" />
                     </svg>
                 </span>
-                <h3 class="card-title" id="card-steps-title">{stepsStat.label}</h3>
+                <h3 class="card-title" id="card-steps-title">{walkingStat.label}</h3>
             </div>
 
             <div class="steps-hero">
                 <div>
-                    <div class="card-kpi">{stepsStat.value}</div>
-                    <div class="card-sub">steps</div>
+                    <div class="card-kpi">{formattedDistance}</div>
+                    <div class="card-sub">km</div>
                 </div>
 
                 <dl class="steps-secondary">
                     <div class="steps-metric">
-                        <dd class="steps-metric-val">{formattedDaily}</dd>
-                        <dt class="steps-metric-label">avg / day</dt>
+                        <dd class="steps-metric-val">{walkingStat.walks}</dd>
+                        <dt class="steps-metric-label">walks</dt>
                     </div>
                     <div class="steps-metric">
-                        <dd class="steps-metric-val">{formattedDistance} km</dd>
-                        <dt class="steps-metric-label">distance</dt>
+                        <dd class="steps-metric-val">{formattedDuration}</dd>
+                        <dt class="steps-metric-label">time</dt>
                     </div>
                 </dl>
             </div>
@@ -169,13 +182,13 @@ const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
             <div class="card-section pace-section">
                 <div class="sub-head">
                     <span>Monthly pace</span>
-                    <span>Steps / month</span>
+                    <span>km / month</span>
                 </div>
 
                 <div class="pace-chart">
                     <div class="pace-y-axis" aria-hidden="true">
                         {yTicks.map((t) => (
-                            <span style={`top: ${((yFor(t) / chartH) * 100).toFixed(2)}%`}>{t}k</span>
+                            <span style={`top: ${((yFor(t) / chartH) * 100).toFixed(2)}%`}>{t}</span>
                         ))}
                     </div>
                     <div class="pace-plot" data-pace-plot>
@@ -184,7 +197,7 @@ const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
                             viewBox={`0 0 ${chartW} ${chartH}`}
                             preserveAspectRatio="none"
                             role="img"
-                            aria-label={`Monthly steps from ${firstMonth} to ${lastMonth}, peaking in ${peakPoint.month} at ${peakPoint.thousands}k and dipping in ${lowPoint.month} at ${lowPoint.thousands}k`}
+                            aria-label={chartAriaLabel}
                         >
                             <defs>
                                 <linearGradient id="pace-area-fill" x1="0" y1="0" x2="0" y2="1">
@@ -202,8 +215,8 @@ const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
                                     vector-effect="non-scaling-stroke"
                                 />
                             ))}
-                            <path d={areaPath} fill="url(#pace-area-fill)" />
-                            <path class="pace-line" d={linePath} fill="none" vector-effect="non-scaling-stroke" />
+                            {areaPath && <path d={areaPath} fill="url(#pace-area-fill)" />}
+                            {linePath && <path class="pace-line" d={linePath} fill="none" vector-effect="non-scaling-stroke" />}
                         </svg>
 
                         <span class="pace-crosshair" data-pace-crosshair aria-hidden="true" />
@@ -217,7 +230,7 @@ const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
                             />
                         ))}
 
-                        <div class="pace-hits" role="group" aria-label="Inspect monthly step totals">
+                        <div class="pace-hits" role="group" aria-label="Inspect monthly walking distance">
                             {monthSlots.map((slot) =>
                                 slot.hasData ? (
                                     <button
@@ -225,11 +238,11 @@ const formattedDistance = stepsStat.distanceKm.toLocaleString('en-US');
                                         class="pace-hit"
                                         data-pace-hit={slot.idx}
                                         data-month={slot.fullMonth}
-                                        data-steps={`${slot.thousands}k`}
-                                        data-meta={`${slot.dailyLabel} · ${slot.distanceLabel}`}
+                                        data-steps={slot.distanceLabel}
+                                        data-meta={`${slot.walksLabel} · ${slot.timeLabel}`}
                                         data-x={slot.leftPct}
                                         data-y={slot.topPct}
-                                        aria-label={`${slot.fullMonth}: ${slot.thousands}k steps, ${slot.dailyLabel}, ${slot.distanceLabel}`}
+                                        aria-label={`${slot.fullMonth}: ${slot.distanceLabel}, ${slot.walksLabel}, ${slot.timeLabel}`}
                                     />
                                 ) : (
                                     <span class="pace-hit pace-hit--empty" data-pace-empty aria-hidden="true" />
