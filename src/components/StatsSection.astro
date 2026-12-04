@@ -2,10 +2,11 @@
 import ContentWithHeading from './ContentWithHeading.astro';
 import { boulderStat, stepsStat } from '../data/stats';
 
+const MAX_PYRAMID_ROWS = 7;
 const totalTops = boulderStat.grades.reduce((sum, g) => sum + g.tops, 0);
 const totalFlashes = boulderStat.grades.reduce((sum, g) => sum + g.flashes, 0);
-const maxTops = Math.max(...boulderStat.grades.map((g) => g.tops), 1);
-const gradesDescending = [...boulderStat.grades].reverse();
+const gradesDescending = [...boulderStat.grades].reverse().slice(0, MAX_PYRAMID_ROWS);
+const maxTops = Math.max(...gradesDescending.map((g) => g.tops), 1);
 
 // Monthly steps line chart geometry.
 const chartW = 360;
