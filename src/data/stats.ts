@@ -1,5 +1,41 @@
+import { execFileSync } from 'node:child_process';
+import { statSync } from 'node:fs';
+import path from 'node:path';
 import boulderingSessions from './bouldering-sessions.json';
 import stravaData from './strava.json';
+
+const updatedDateFmt = new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+});
+
+function getDataUpdatedAt(filename: string): { iso: string; label: string } {
+    const relPath = path.join('src', 'data', filename);
+    const absPath = path.resolve(process.cwd(), relPath);
+    let date: Date | null = null;
+
+    try {
+        const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', relPath], {
+            cwd: process.cwd(),
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim();
+        if (out) date = new Date(out);
+    } catch {
+        // Fall back to filesystem mtime if git is unavailable.
+    }
+
+    if (!date || Number.isNaN(date.getTime())) {
+        date = statSync(absPath).mtime;
+    }
+
+    return {
+        iso: date.toISOString().slice(0, 10),
+        label: updatedDateFmt.format(date),
+    };
+}
 
 export interface GradeCount {
     grade: string;
@@ -51,6 +87,7 @@ function buildBoulderStat(year: number) {
 
     return {
         label: 'Bouldering' as const,
+        updatedAt: getDataUpdatedAt('bouldering-sessions.json'),
         sessions: yearSessions.length,
         grades: grades satisfies readonly GradeCount[],
     };
@@ -94,6 +131,7 @@ function buildStepsStat(now: Date) {
 
     return {
         label: 'Logged walks' as const,
+        updatedAt: getDataUpdatedAt('strava.json'),
         value: formatStepTotal(totalSteps),
         avgPerWalk: yearActivities.length > 0 ? Math.round(totalSteps / yearActivities.length) : 0,
         distanceKm: Math.round(totalKm),

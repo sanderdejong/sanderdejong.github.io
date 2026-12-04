@@ -157,6 +157,9 @@ const chartAriaLabel =
                     </svg>
                 </span>
                 <h3 class="card-title" id="card-steps-title">{stepsStat.label}</h3>
+                <time class="card-updated" datetime={stepsStat.updatedAt.iso}>
+                    updated {stepsStat.updatedAt.label}
+                </time>
             </div>
 
             <div class="steps-hero">
@@ -276,6 +279,9 @@ const chartAriaLabel =
                     </svg>
                 </span>
                 <h3 class="card-title" id="card-boulder-title">{boulderStat.label}</h3>
+                <time class="card-updated" datetime={boulderStat.updatedAt.iso}>
+                    updated {boulderStat.updatedAt.label}
+                </time>
             </div>
 
             <div class="steps-hero">
@@ -381,8 +387,9 @@ const chartAriaLabel =
 
     .card-head {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.35rem 0.65rem;
     }
 
     .card-title {
@@ -393,6 +400,15 @@ const chartAriaLabel =
         text-transform: uppercase;
         line-height: 1.2;
         color: var(--color-ink-2);
+    }
+
+    .card-updated {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--color-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
 
     .card-badge {
