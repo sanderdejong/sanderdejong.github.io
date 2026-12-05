@@ -163,21 +163,16 @@ const chartAriaLabel =
             </div>
 
             <div class="steps-hero">
-                <div class="steps-primary">
-                    <div class="card-kpi">{stepsStat.value}</div>
-                    <div class="card-sub">steps</div>
-                </div>
+                <div class="card-kpi">{stepsStat.value}</div>
+                <div class="card-sub">steps</div>
 
-                <dl class="steps-secondary">
-                    <div class="steps-metric">
-                        <dd class="steps-metric-val">{formattedAvgPerWalk}</dd>
-                        <dt class="steps-metric-label">avg / walk</dt>
-                    </div>
-                    <div class="steps-metric">
-                        <dd class="steps-metric-val">{formattedDistance} km</dd>
-                        <dt class="steps-metric-label">distance</dt>
-                    </div>
-                </dl>
+                <div class="steps-metric-val steps-m1-val">{formattedAvgPerWalk}</div>
+                <div class="steps-metric-label steps-m1-label">avg / walk</div>
+
+                <span class="steps-divider" aria-hidden="true" />
+
+                <div class="steps-metric-val steps-m2-val">{formattedDistance} km</div>
+                <div class="steps-metric-label steps-m2-label">distance</div>
             </div>
 
             <div class="card-section pace-section">
@@ -285,26 +280,20 @@ const chartAriaLabel =
             </div>
 
             <div class="steps-hero">
-                <div class="steps-primary">
-                    <div class="card-kpi">{boulderStat.sessions}</div>
-                    <div class="card-sub">sessions</div>
-                </div>
+                <div class="card-kpi">{boulderStat.sessions}</div>
+                <div class="card-sub">sessions</div>
 
-                <dl class="steps-secondary">
-                    <div class="steps-metric">
-                        <dd class="steps-metric-val">{totalTops}</dd>
-                        <dt class="steps-metric-label">tops</dt>
-                    </div>
-                    <div class="steps-metric">
-                        <dd class="steps-metric-val steps-metric-val--flash">
-                            <svg class="flash-icon" viewBox="0 0 12 14" aria-hidden="true">
-                                <path d="M7.2 1L2 8h4.2L4.8 13 10 6H5.8L7.2 1Z" fill="currentColor" />
-                            </svg>
-                            {totalFlashes}
-                        </dd>
-                        <dt class="steps-metric-label">flashed</dt>
-                    </div>
-                </dl>
+                <div class="steps-metric-val steps-m1-val">{totalTops}</div>
+                <div class="steps-metric-label steps-m1-label">tops</div>
+
+                <span class="steps-divider" aria-hidden="true" />
+
+                <div class="steps-metric-val steps-m2-val steps-metric-val--flash">
+                    <svg class="flash-icon" viewBox="0 0 12 14" aria-hidden="true">
+                        <path d="M7.2 1L2 8h4.2L4.8 13 10 6H5.8L7.2 1Z" fill="currentColor" />
+                    </svg>{totalFlashes}
+                </div>
+                <div class="steps-metric-label steps-m2-label">flashed</div>
             </div>
 
             <div class="card-section pyramid-section">
@@ -465,56 +454,54 @@ const chartAriaLabel =
         color: var(--color-muted);
     }
 
-    /* Card hero + secondary readouts: shared number baseline and shared subtext baseline */
+    /* Card hero + secondary readouts: flat grid so baselines lock across all browsers */
     .steps-hero {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto var(--rule-hair) auto;
         grid-template-rows: auto auto;
-        column-gap: var(--space-md);
+        column-gap: var(--space-lg);
         row-gap: var(--space-2xs);
         align-items: baseline;
     }
 
-    .steps-primary {
-        display: grid;
+    .card-kpi {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .card-sub {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .steps-m1-val {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .steps-m1-label {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .steps-divider {
+        grid-column: 3;
         grid-row: 1 / -1;
-        grid-template-rows: subgrid;
-        align-items: baseline;
-        min-width: 0;
-    }
-
-    .steps-secondary {
-        display: grid;
-        grid-row: 1 / -1;
-        grid-template-rows: subgrid;
-        grid-auto-flow: column;
-        grid-auto-columns: auto;
-        column-gap: var(--space-lg);
-        align-items: baseline;
-        margin: 0;
-    }
-
-    .steps-metric {
-        position: relative;
-        display: grid;
-        grid-row: 1 / -1;
-        grid-template-rows: subgrid;
-        align-items: baseline;
-        text-align: left;
-    }
-
-    .steps-metric + .steps-metric {
-        padding-left: var(--space-lg);
-    }
-
-    .steps-metric + .steps-metric::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        bottom: 0.1rem;
+        align-self: end;
         width: var(--rule-hair);
         height: calc(clamp(1.25rem, 1vw + 0.85rem, 1.5rem) + var(--space-2xs) + var(--text-xs));
+        margin-bottom: 0.1rem;
         background: var(--color-rule);
+    }
+
+    .steps-m2-val {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    .steps-m2-label {
+        grid-column: 4;
+        grid-row: 2;
     }
 
     .steps-metric-val {
@@ -526,6 +513,7 @@ const chartAriaLabel =
         line-height: 1.05;
         font-variant-numeric: tabular-nums;
         color: var(--color-ink);
+        white-space: nowrap;
     }
 
     .steps-metric-label {
@@ -533,6 +521,7 @@ const chartAriaLabel =
         font-size: var(--text-xs);
         line-height: 1.25;
         color: var(--color-muted);
+        white-space: nowrap;
     }
 
     /* Monthly pace chart */
@@ -726,19 +715,13 @@ const chartAriaLabel =
     }
 
     /* Card 2: Bouldering grade pyramid (Toplogger-inspired two-tone bars) */
-    .steps-metric-val--flash {
-        display: inline-flex;
-        align-items: baseline;
-        justify-content: flex-start;
-        gap: 4px;
-    }
-
     .flash-icon {
+        display: inline-block;
         width: 0.62em;
         height: 0.72em;
-        align-self: center;
+        margin-right: 4px;
+        vertical-align: -0.02em;
         color: var(--color-accent);
-        flex-shrink: 0;
     }
 
     .pyramid-section {
@@ -878,20 +861,45 @@ const chartAriaLabel =
 
     @media (max-width: 28rem) {
         .steps-hero {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: auto auto;
-            row-gap: var(--space-md);
+            grid-template-columns: auto var(--rule-hair) auto;
+            grid-template-rows: auto auto auto auto;
+            justify-content: start;
         }
 
-        .steps-primary,
-        .steps-secondary {
-            grid-row: auto;
-            grid-template-rows: auto auto;
-            row-gap: var(--space-2xs);
+        .card-kpi {
+            grid-column: 1 / -1;
+            grid-row: 1;
         }
 
-        .steps-secondary {
-            justify-self: start;
+        .card-sub {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            margin-bottom: var(--space-sm);
+        }
+
+        .steps-m1-val {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        .steps-m1-label {
+            grid-column: 1;
+            grid-row: 4;
+        }
+
+        .steps-divider {
+            grid-column: 2;
+            grid-row: 3 / 5;
+        }
+
+        .steps-m2-val {
+            grid-column: 3;
+            grid-row: 3;
+        }
+
+        .steps-m2-label {
+            grid-column: 3;
+            grid-row: 4;
         }
     }
 </style>
