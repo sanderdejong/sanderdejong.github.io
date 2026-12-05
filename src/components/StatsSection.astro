@@ -163,7 +163,7 @@ const chartAriaLabel =
             </div>
 
             <div class="steps-hero">
-                <div>
+                <div class="steps-primary">
                     <div class="card-kpi">{stepsStat.value}</div>
                     <div class="card-sub">steps</div>
                 </div>
@@ -285,7 +285,7 @@ const chartAriaLabel =
             </div>
 
             <div class="steps-hero">
-                <div>
+                <div class="steps-primary">
                     <div class="card-kpi">{boulderStat.sessions}</div>
                     <div class="card-sub">sessions</div>
                 </div>
@@ -443,8 +443,8 @@ const chartAriaLabel =
     .card-sub {
         font-family: var(--font-mono);
         font-size: var(--text-xs);
+        line-height: 1.25;
         color: var(--color-muted);
-        margin-top: 4px;
     }
 
     .card-section {
@@ -465,31 +465,56 @@ const chartAriaLabel =
         color: var(--color-muted);
     }
 
-    /* Card 1: Walking hero + secondary readouts */
+    /* Card hero + secondary readouts: shared number baseline and shared subtext baseline */
     .steps-hero {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-md);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        column-gap: var(--space-md);
+        row-gap: var(--space-2xs);
+        align-items: baseline;
+    }
+
+    .steps-primary {
+        display: grid;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+        align-items: baseline;
+        min-width: 0;
     }
 
     .steps-secondary {
-        display: flex;
+        display: grid;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+        grid-auto-flow: column;
+        grid-auto-columns: auto;
+        column-gap: var(--space-lg);
         align-items: baseline;
-        gap: var(--space-lg);
         margin: 0;
     }
 
     .steps-metric {
+        position: relative;
         display: grid;
-        gap: 4px;
-        text-align: right;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+        align-items: baseline;
+        text-align: left;
     }
 
     .steps-metric + .steps-metric {
         padding-left: var(--space-lg);
-        border-left: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .steps-metric + .steps-metric::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0.1rem;
+        width: var(--rule-hair);
+        height: calc(clamp(1.25rem, 1vw + 0.85rem, 1.5rem) + var(--space-2xs) + var(--text-xs));
+        background: var(--color-rule);
     }
 
     .steps-metric-val {
@@ -506,6 +531,7 @@ const chartAriaLabel =
     .steps-metric-label {
         font-family: var(--font-mono);
         font-size: var(--text-xs);
+        line-height: 1.25;
         color: var(--color-muted);
     }
 
@@ -702,14 +728,15 @@ const chartAriaLabel =
     /* Card 2: Bouldering grade pyramid (Toplogger-inspired two-tone bars) */
     .steps-metric-val--flash {
         display: inline-flex;
-        align-items: center;
-        justify-content: flex-end;
+        align-items: baseline;
+        justify-content: flex-start;
         gap: 4px;
     }
 
     .flash-icon {
         width: 0.62em;
         height: 0.72em;
+        align-self: center;
         color: var(--color-accent);
         flex-shrink: 0;
     }
@@ -846,6 +873,25 @@ const chartAriaLabel =
     @media (max-width: 34rem) {
         .stat-card {
             padding: var(--space-md);
+        }
+    }
+
+    @media (max-width: 28rem) {
+        .steps-hero {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto;
+            row-gap: var(--space-md);
+        }
+
+        .steps-primary,
+        .steps-secondary {
+            grid-row: auto;
+            grid-template-rows: auto auto;
+            row-gap: var(--space-2xs);
+        }
+
+        .steps-secondary {
+            justify-self: start;
         }
     }
 </style>
