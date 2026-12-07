@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-07T07:12:44.134Z",
+  "updatedAt": "2026-12-07T18:20:08.020Z",
   "sessions": [
+    {
+      "id": "b1zd12rn3eaie18hds7xl",
+      "date": "2026-12-07",
+      "gym": {
+        "id": "jzwmphomj37cqj62db3df",
+        "name": "Luchthaven"
+      },
+      "grades": [
+        {
+          "grade": "4A",
+          "tops": 1,
+          "flashes": 1
+        }
+      ]
+    },
     {
       "id": "g4zswg8o3npamipv31qq9",
       "date": "2026-11-29",
