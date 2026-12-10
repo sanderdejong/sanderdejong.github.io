@@ -1,6 +1,41 @@
 {
-  "updatedAt": "2026-12-07T18:20:08.020Z",
+  "updatedAt": "2026-12-10T11:32:29.618Z",
   "sessions": [
+    {
+      "id": "hqhfkquzrq1xgaoevaftm",
+      "date": "2026-12-09",
+      "gym": {
+        "id": "1fziuxztwe1lamyxegtd7",
+        "name": "Energiehaven"
+      },
+      "grades": [
+        {
+          "grade": "3A",
+          "tops": 1,
+          "flashes": 1
+        },
+        {
+          "grade": "5A",
+          "tops": 1,
+          "flashes": 1
+        },
+        {
+          "grade": "5A+",
+          "tops": 1,
+          "flashes": 1
+        },
+        {
+          "grade": "5B",
+          "tops": 1,
+          "flashes": 1
+        },
+        {
+          "grade": "5C",
+          "tops": 1,
+          "flashes": 1
+        }
+      ]
+    },
     {
       "id": "b1zd12rn3eaie18hds7xl",
       "date": "2026-12-07",
@@ -13,6 +48,26 @@
           "grade": "4A",
           "tops": 1,
           "flashes": 1
+        },
+        {
+          "grade": "5A",
+          "tops": 1,
+          "flashes": 1
+        },
+        {
+          "grade": "5B",
+          "tops": 1,
+          "flashes": 1
+        },
+        {
+          "grade": "5B+",
+          "tops": 2,
+          "flashes": 2
+        },
+        {
+          "grade": "5C",
+          "tops": 2,
+          "flashes": 2
         }
       ]
     },
