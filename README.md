@@ -32,6 +32,16 @@ Preview the production build:
 yarn preview
 ```
 
+## 📦 Versioning & Releases
+
+Version is tracked in `package.json` using Semantic Versioning (`X.Y.Z`):
+
+- **Patch (`X.Y.Z`)**: Bug fixes or small tweaks to existing components (rolled into the next minor/major release).
+- **Minor (`X.Y.0`)**: Adding something new to a component or visibly adjusting an existing page.
+- **Major (`X.0.0`)**: Big overhauls, theme changes, or new pages.
+
+Pushing a `major` or `minor` version bump in `package.json` to `main` automatically creates a `vX.Y.0` tag and GitHub Release via [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
 ## 📝 License
 
 Copyright (c) 2026, Sander de Jong.
