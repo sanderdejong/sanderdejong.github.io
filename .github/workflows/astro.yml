@@ -53,6 +53,16 @@ jobs:
           --site "${{ steps.pages.outputs.origin }}"
           --base "${{ steps.pages.outputs.base_path }}"
 
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --root-dir "${{ github.workspace }}/dist"
+            --exclude "^https://(www\.)?linkedin\.com"
+            ./dist
+          fail: true
+
       - name: Upload
         uses: actions/upload-pages-artifact@v5
         with:
