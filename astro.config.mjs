@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import { napiImageService } from '@astrojs/image-napi';
 
 import sitemap from '@astrojs/sitemap';
 
@@ -55,11 +56,7 @@ export default defineConfig({
     },
   ],
   image: {
-    service: {
-      config: {
-        webp: { effort: 6 },
-      },
-    },
+    service: napiImageService(),
   },
   integrations: [sitemap({
     filter: (page) => !/^\/(?:about|projects|contact)\/?$/.test(new URL(page).pathname)
