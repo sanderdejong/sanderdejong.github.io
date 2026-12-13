@@ -1,87 +1,94 @@
 ---
-import ContentWithHeading from './ContentWithHeading.astro';
+import ContentWithHeading from "./ContentWithHeading.astro";
 ---
-    <ContentWithHeading id="about">
-        <h2 id="about-heading">more about me<span class="period">.</span></h2>
-        <div class="card-surface about-card">
-            <div class="about-chunks">
-                <section class="about-chunk" aria-labelledby="about-build">
-                    <h3 id="about-build">What I build</h3>
-                    <p>
-                        My background includes designing and implementing distributed systems, building serverless and
-                        container-based architectures, and working with infrastructure-as-code to support reliable
-                        deployments. I focus on clean architecture, observability, and performance, with an emphasis on
-                        maintainability and <span class="nowrap">long-term</span> sustainability.
-                    </p>
-                </section>
-                <section class="about-chunk" aria-labelledby="about-work">
-                    <h3 id="about-work">How I work</h3>
-                    <p>
-                        I enjoy working closely with product managers, designers, and fellow engineers to turn ideas into
-                        well-aligned technical solutions. I’m comfortable taking ownership, giving and receiving feedback,
-                        and adapting to changing requirements.
-                    </p>
-                </section>
-                <section class="about-chunk" aria-labelledby="about-outside">
-                    <h3 id="about-outside">Outside work</h3>
-                    <p>
-                        I enjoy bouldering and badminton, and I like to unwind by reading fantasy. I am
-                        naturally curious and motivated by continuous improvement, both professionally and personally.
-                    </p>
-                </section>
-            </div>
-        </div>
-    </ContentWithHeading>
+
+<ContentWithHeading id="about">
+  <h2 id="about-heading">
+    more about me<span class="period">.</span>
+  </h2>
+  <div class="card-surface about-card">
+    <div class="about-chunks">
+      <section class="about-chunk" aria-labelledby="about-build">
+        <h3 id="about-build">What I build</h3>
+        <p>
+          My background includes designing and implementing distributed systems,
+          building serverless and container-based architectures, and working
+          with infrastructure-as-code to support reliable deployments. I focus
+          on clean architecture, observability, and performance, with an
+          emphasis on maintainability and <span class="nowrap">long-term</span>{" "}
+          sustainability.
+        </p>
+      </section>
+      <section class="about-chunk" aria-labelledby="about-work">
+        <h3 id="about-work">How I work</h3>
+        <p>
+          I enjoy working closely with product managers, designers, and fellow
+          engineers to turn ideas into well-aligned technical solutions. I’m
+          comfortable taking ownership, giving and receiving feedback, and
+          adapting to changing requirements.
+        </p>
+      </section>
+      <section class="about-chunk" aria-labelledby="about-outside">
+        <h3 id="about-outside">Outside work</h3>
+        <p>
+          I enjoy bouldering and badminton, and I like to unwind by reading
+          fantasy. I am naturally curious and motivated by continuous
+          improvement, both professionally and personally.
+        </p>
+      </section>
+    </div>
+  </div>
+</ContentWithHeading>
 
 <style>
-    .about-card {
-        width: 100%;
-        padding: clamp(var(--space-lg), 3.5vw, var(--space-xl));
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-card);
-        box-shadow: var(--shadow-card);
-        color: var(--color-ink);
-    }
+  .about-card {
+    width: 100%;
+    padding: clamp(var(--space-lg), 3.5vw, var(--space-xl));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink);
+  }
 
+  .about-chunks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-xl);
+    row-gap: var(--space-xl);
+    width: 100%;
+  }
+
+  .about-chunk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+  }
+
+  .about-chunk h3 {
+    max-width: none;
+    color: var(--color-ink);
+    font-size: var(--text-title);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .about-chunk p {
+    max-width: 56ch;
+    font-size: var(--text-md);
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  @container (max-width: 52rem) {
     .about-chunks {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        column-gap: var(--space-xl);
-        row-gap: var(--space-xl);
-        width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-lg);
     }
 
-    .about-chunk {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-sm);
-        min-width: 0;
+    .about-chunk + .about-chunk {
+      padding-block-start: var(--space-lg);
+      border-top: var(--rule-hair) solid var(--color-rule);
     }
-
-    .about-chunk h3 {
-        max-width: none;
-        color: var(--color-ink);
-        font-size: var(--text-title);
-        line-height: 1.15;
-        text-wrap: balance;
-    }
-
-    .about-chunk p {
-        max-width: 56ch;
-        font-size: var(--text-md);
-        line-height: 1.65;
-        color: var(--color-ink-2);
-    }
-
-    @container (max-width: 52rem) {
-        .about-chunks {
-            grid-template-columns: minmax(0, 1fr);
-            row-gap: var(--space-lg);
-        }
-
-        .about-chunk + .about-chunk {
-            padding-block-start: var(--space-lg);
-            border-top: var(--rule-hair) solid var(--color-rule);
-        }
-    }
+  }
 </style>

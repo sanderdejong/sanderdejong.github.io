@@ -40,6 +40,12 @@ jobs:
       - name: Install
         run: yarn install --frozen-lockfile
 
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Format
+        run: yarn format:check
+
       # Build site with GitHub Pages URLs
       - name: Build
         run: >-

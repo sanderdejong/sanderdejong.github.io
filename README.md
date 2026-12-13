@@ -18,6 +18,14 @@ Start the development server:
 yarn dev
 ```
 
+Type-check and format:
+
+```bash
+yarn typecheck
+yarn format
+yarn format:check
+```
+
 ## 🏗️ Build
 
 Build the project for production:
@@ -47,5 +55,3 @@ Pushing any version bump in `package.json` to `main` automatically creates a `vX
 Copyright (c) 2026, Sander de Jong.
 
 The source code is licensed under the [MIT License](LICENSE.md).
-
-

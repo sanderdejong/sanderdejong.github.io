@@ -1,72 +1,75 @@
 ---
 interface Props {
-    id?: string;
+  id?: string;
 }
 
 const { id } = Astro.props;
 ---
-<section class="content-block" id={id} aria-labelledby={id ? `${id}-heading` : undefined}>
-    <slot/>
+
+<section
+  class="content-block"
+  id={id}
+  aria-labelledby={id ? `${id}-heading` : undefined}
+>
+  <slot />
 </section>
 
 <style>
-    .content-block {
-        container-type: inline-size;
-        display: grid;
-        gap: var(--space-md);
-        justify-items: start;
-    }
+  .content-block {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
 
-    /*
-     * The display size never outgrows its column: "Sander de Jong." stays on one line beside the portrait.
-     */
-    .content-block :global(h1) {
-        font-size: min(var(--text-display), 11cqi);
-        max-width: none;
-        text-wrap: balance;
-        margin-top: -0.08em;
-        margin-bottom: var(--space-md);
-    }
+  /*
+   * The display size never outgrows its column: "Sander de Jong." stays on one line beside the portrait.
+   */
+  .content-block :global(h1) {
+    font-size: min(var(--text-display), 11cqi);
+    max-width: none;
+    text-wrap: balance;
+    margin-top: -0.08em;
+    margin-bottom: var(--space-md);
+  }
 
-    .content-block > :global(h2) {
-        font-size: min(var(--text-section), 11cqi);
-        max-width: none;
-    }
+  .content-block > :global(h2) {
+    font-size: min(var(--text-section), 11cqi);
+    max-width: none;
+  }
 
-    /* A heading with its standfirst reads as one unit: tight inside, the full step to the letter. */
-    .content-block :global(hgroup) {
-        display: grid;
-        gap: var(--space-sm);
-        margin-bottom: var(--space-md);
-    }
+  /* A heading with its standfirst reads as one unit: tight inside, the full step to the letter. */
+  .content-block :global(hgroup) {
+    display: grid;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
 
-    .content-block :global(hgroup h1) {
-        margin-bottom: 0;
-    }
+  .content-block :global(hgroup h1) {
+    margin-bottom: 0;
+  }
 
-    .content-block :global(.standfirst) {
-        font-family: var(--font-mono);
-        font-size: clamp(0.95rem, 0.45vw + 0.85rem, 1.125rem);
-        font-weight: 400;
-        letter-spacing: -0.01em;
-        line-height: 1.25;
-        text-wrap: balance;
-        color: var(--color-mark);
-    }
+  .content-block :global(.standfirst) {
+    font-family: var(--font-mono);
+    font-size: clamp(0.95rem, 0.45vw + 0.85rem, 1.125rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-wrap: balance;
+    color: var(--color-mark);
+  }
 
-    .content-block :global(p:only-of-type:not(.standfirst)) {
-        font-size: var(--text-lead);
-        line-height: 1.45;
-        max-width: 48ch;
-    }
+  .content-block :global(p:only-of-type:not(.standfirst)) {
+    font-size: var(--text-lead);
+    line-height: 1.45;
+    max-width: 48ch;
+  }
 
+  .content-block :global(.nowrap) {
+    white-space: nowrap;
+  }
 
-    .content-block :global(.nowrap) {
-        white-space: nowrap;
-    }
-
-    .content-block :global(.period) {
-        color: var(--color-mark);
-    }
-
+  .content-block :global(.period) {
+    color: var(--color-mark);
+  }
 </style>
