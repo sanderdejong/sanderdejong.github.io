@@ -1,0 +1,108 @@
+name: Tag and Release
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "package.json"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag version if new
+        id: tag
+        run: |
+          VERSION=$(jq -r '.version' package.json)
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists, skipping."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release ${TAG}"
+          git push origin "$TAG"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release on major version
+        if: steps.tag.outputs.created == 'true' && endsWith(steps.tag.outputs.version, '.0.0')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          PREV_MAJOR=$(git tag -l 'v*.0.0' --sort=-v:refname | grep -v "^${TAG}$" | head -n 1 || true)
+          RANGE="${TAG}"
+          if [ -n "$PREV_MAJOR" ]; then
+            RANGE="${PREV_MAJOR}..${TAG}"
+          fi
+
+          RANGE="$RANGE" PREV_MAJOR="$PREV_MAJOR" node -e '
+            const { execFileSync } = require("child_process");
+            const fs = require("fs");
+
+            const range = process.env.RANGE;
+            const prevMajor = process.env.PREV_MAJOR;
+            const tag = process.env.TAG;
+            const repo = process.env.REPO;
+
+            const raw = execFileSync("git", ["log", "--no-merges", "--format=%H%x09%s", range], { encoding: "utf8" });
+            const lines = raw.split("\n").filter(Boolean);
+
+            const sections = {
+              feat: { title: "### 🚀 Features", items: [] },
+              fix: { title: "### 🐛 Bug Fixes", items: [] },
+              style: { title: "### 🎨 Styling & Refactoring", items: [] },
+              other: { title: "### 📦 Maintenance & Dependencies", items: [] },
+            };
+
+            for (const line of lines) {
+              const [hash, subject] = line.split("\t");
+              if (!subject) continue;
+              if (/^chore:\s*bump version to /i.test(subject)) continue;
+              if (/^chore\(stats\):/i.test(subject)) continue;
+
+              const short = hash.slice(0, 7);
+              const entry = `- ${subject} (${short})`;
+
+              if (/^feat(\(.+\))?(!)?:/i.test(subject)) {
+                sections.feat.items.push(entry);
+              } else if (/^fix(\(.+\))?(!)?:/i.test(subject)) {
+                sections.fix.items.push(entry);
+              } else if (/^(style|refactor)(\(.+\))?(!)?:/i.test(subject)) {
+                sections.style.items.push(entry);
+              } else {
+                sections.other.items.push(entry);
+              }
+            }
+
+            const out = [];
+            for (const key of ["feat", "fix", "style", "other"]) {
+              if (sections[key].items.length > 0) {
+                out.push(sections[key].title, "", ...sections[key].items, "");
+              }
+            }
+
+            if (prevMajor) {
+              out.push(`**Full Changelog**: https://github.com/${repo}/compare/${prevMajor}...${tag}`);
+            }
+
+            fs.writeFileSync("release-notes.md", out.join("\n"));
+          '
+
+          gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
