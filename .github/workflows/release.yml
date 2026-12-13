@@ -19,7 +19,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Tag and release on major version
+      - name: Tag and release on major or minor version
         id: tag
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,8 +28,8 @@ jobs:
           VERSION=$(jq -r '.version' package.json)
           TAG="v${VERSION}"
 
-          if [[ ! "$VERSION" =~ ^[0-9]+\.0\.0$ ]]; then
-            echo "Version ${VERSION} is not a major release, skipping tag/release."
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
+            echo "Version ${VERSION} is a patch release, skipping tag/release."
             exit 0
           fi
 
@@ -43,13 +43,13 @@ jobs:
           git tag -a "$TAG" -m "Release ${TAG}"
           git push origin "$TAG"
 
-          PREV_MAJOR=$(git tag -l 'v*.0.0' --sort=-v:refname | grep -v "^${TAG}$" | head -n 1 || true)
+          PREV_TAG=$(git tag -l 'v*.*.0' --sort=-v:refname | grep -v "^${TAG}$" | head -n 1 || true)
           RANGE="${TAG}"
-          if [ -n "$PREV_MAJOR" ]; then
-            RANGE="${PREV_MAJOR}..${TAG}"
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="${PREV_TAG}..${TAG}"
           fi
 
-          RANGE="$RANGE" PREV_MAJOR="$PREV_MAJOR" TAG="$TAG" node -e '
+          RANGE="$RANGE" PREV_MAJOR="$PREV_TAG" TAG="$TAG" node -e '
             const { execFileSync } = require("child_process");
             const fs = require("fs");
 
