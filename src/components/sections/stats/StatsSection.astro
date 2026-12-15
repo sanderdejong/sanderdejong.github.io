@@ -1,0 +1,23 @@
+---
+import Section from "../../ui/Section.astro";
+import BoulderingStatsCard from "./BoulderingStatsCard.astro";
+import WalkingStatsCard from "./WalkingStatsCard.astro";
+---
+
+<Section id="stats">
+  <h2 id="stats-heading">
+    stats this year<span class="period">.</span>
+  </h2>
+
+  <div class="grid w-full grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-stretch gap-6 max-[58rem]:grid-cols-1">
+    <WalkingStatsCard />
+    <BoulderingStatsCard />
+  </div>
+</Section>
+
+<script>
+  import { initStats } from "../../../scripts/statsCharts";
+
+  initStats();
+  document.addEventListener("astro:page-load", initStats);
+</script>

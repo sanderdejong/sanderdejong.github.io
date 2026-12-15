@@ -1,0 +1,66 @@
+---
+import Icon from "../../ui/Icon.astro";
+
+interface Props {
+  kpi: string | number;
+  kpiLabel: string;
+  metric1Value: string | number;
+  metric1Label: string;
+  metric2Value: string | number;
+  metric2Label: string;
+  metric2Flash?: boolean;
+}
+
+const {
+  kpi,
+  kpiLabel,
+  metric1Value,
+  metric1Label,
+  metric2Value,
+  metric2Label,
+  metric2Flash = false,
+} = Astro.props;
+---
+
+<div class="steps-hero grid grid-cols-[minmax(0,1fr)_auto_var(--rule-hair)_auto] grid-rows-[auto_auto] items-baseline gap-x-6 gap-y-1 max-[28rem]:grid-cols-[auto_var(--rule-hair)_auto] max-[28rem]:grid-rows-[auto_auto_auto_auto] max-[28rem]:justify-start">
+  <div class="col-start-1 row-start-1 font-display text-[clamp(2.25rem,2.5vw+1rem,2.95rem)] leading-none font-(--display-weight) tracking-(--tracking-display) text-ink tabular-nums max-[28rem]:col-span-full">
+    {kpi}
+  </div>
+  <div class="col-start-1 row-start-2 font-mono text-[length:var(--text-xs)] leading-[1.25] text-muted max-[28rem]:col-span-full max-[28rem]:mb-3">
+    {kpiLabel}
+  </div>
+
+  <div class="col-start-2 row-start-1 m-0 font-display text-[clamp(1.25rem,1vw+0.85rem,1.5rem)] leading-[1.05] font-(--display-weight) tracking-(--tracking-display) whitespace-nowrap text-ink tabular-nums max-[28rem]:col-start-1 max-[28rem]:row-start-3">
+    {metric1Value}
+  </div>
+  <div class="col-start-2 row-start-2 font-mono text-[length:var(--text-xs)] leading-[1.25] whitespace-nowrap text-muted max-[28rem]:col-start-1 max-[28rem]:row-start-4">
+    {metric1Label}
+  </div>
+
+  <span
+    class="steps-divider col-start-3 row-span-full mb-[0.1rem] w-px self-end bg-rule max-[28rem]:col-start-2 max-[28rem]:row-start-3 max-[28rem]:row-end-5"
+    aria-hidden="true"
+  />
+
+  <div class="col-start-4 row-start-1 m-0 font-display text-[clamp(1.25rem,1vw+0.85rem,1.5rem)] leading-[1.05] font-(--display-weight) tracking-(--tracking-display) whitespace-nowrap text-ink tabular-nums max-[28rem]:col-start-3 max-[28rem]:row-start-3">
+    {metric2Flash && (
+      <Icon
+        name="flash"
+        size={14}
+        class="mr-1 inline-block h-[0.72em] w-[0.62em] align-[-0.02em] text-accent"
+      />
+    )}
+    {metric2Value}
+  </div>
+  <div class="col-start-4 row-start-2 font-mono text-[length:var(--text-xs)] leading-[1.25] whitespace-nowrap text-muted max-[28rem]:col-start-3 max-[28rem]:row-start-4">
+    {metric2Label}
+  </div>
+</div>
+
+<style>
+  .steps-divider {
+    height: calc(
+      clamp(1.25rem, 1vw + 0.85rem, 1.5rem) + var(--space-2xs) + var(--text-xs)
+    );
+  }
+</style>

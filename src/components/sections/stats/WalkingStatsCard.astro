@@ -1,0 +1,360 @@
+---
+import { stepsStat } from "../../../data/stats";
+import Card from "../../ui/Card.astro";
+import ChartTooltip from "../../ui/ChartTooltip.astro";
+import StatCardHeader from "./StatCardHeader.astro";
+import StatHeroMetrics from "./StatHeroMetrics.astro";
+
+// Monthly steps line chart geometry.
+const chartW = 360;
+const chartH = 104;
+const padX = 10;
+const padTop = 6;
+const padBottom = 10;
+const plotW = chartW - padX * 2;
+const plotH = chartH - padTop - padBottom;
+
+const maxThousands = Math.max(
+  ...stepsStat.monthly.map((entry) => entry.thousands),
+  0,
+);
+const yStep =
+  maxThousands <= 20
+    ? 10
+    : maxThousands <= 60
+      ? 25
+      : maxThousands <= 150
+        ? 50
+        : 100;
+const yMin = 0;
+const yMax = Math.max(yStep * 2, Math.ceil(maxThousands / yStep) * yStep);
+const ySpan = yMax - yMin;
+const yTicks = [yMax, yMax / 2, 0];
+
+const yFor = (val: number) =>
+  +(padTop + (1 - (val - yMin) / ySpan) * plotH).toFixed(1);
+
+const calendarMonths = [
+  { short: "Jan", full: "January" },
+  { short: "Feb", full: "February" },
+  { short: "Mar", full: "March" },
+  { short: "Apr", full: "April" },
+  { short: "May", full: "May" },
+  { short: "Jun", full: "June" },
+  { short: "Jul", full: "July" },
+  { short: "Aug", full: "August" },
+  { short: "Sep", full: "September" },
+  { short: "Oct", full: "October" },
+  { short: "Nov", full: "November" },
+  { short: "Dec", full: "December" },
+] as const;
+
+const monthlyByShort = new Map(
+  stepsStat.monthly.map((entry) => [entry.month, entry]),
+);
+
+const monthSlots = calendarMonths.map((cal, idx) => {
+  const x = +(padX + (idx / (calendarMonths.length - 1)) * plotW).toFixed(1);
+  const leftPct = +((x / chartW) * 100).toFixed(2);
+  const entry = monthlyByShort.get(cal.short);
+
+  if (!entry) {
+    return {
+      idx,
+      month: cal.short,
+      fullMonth: cal.full,
+      x,
+      leftPct,
+      hasData: false as const,
+    };
+  }
+
+  const y = yFor(entry.thousands);
+
+  return {
+    idx,
+    month: cal.short,
+    fullMonth: cal.full,
+    thousands: entry.thousands,
+    avgPerWalkLabel: `${entry.avgPerWalk.toLocaleString("en-US")} / walk`,
+    distanceLabel: `${entry.distanceKm.toLocaleString("en-US")} km`,
+    x,
+    y,
+    leftPct,
+    topPct: +((y / chartH) * 100).toFixed(2),
+    hasData: true as const,
+  };
+});
+
+const points = monthSlots.filter((slot) => slot.hasData);
+
+// Monotone cubic Hermite spline (Fritsch-Carlson) so flat zero stretches never overshoot.
+const smoothLinePath = (pts: { x: number; y: number }[]) => {
+  const n = pts.length;
+  if (n < 2) return pts.map((p) => `M ${p.x} ${p.y}`).join(" ");
+  if (n === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
+
+  const dx: number[] = [];
+  const slopes: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const h = pts[i + 1].x - pts[i].x;
+    dx.push(h);
+    slopes.push((pts[i + 1].y - pts[i].y) / h);
+  }
+
+  const m = new Array(n).fill(0);
+  m[0] = slopes[0];
+  m[n - 1] = slopes[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    m[i] = slopes[i - 1] * slopes[i] <= 0 ? 0 : (slopes[i - 1] + slopes[i]) / 2;
+  }
+
+  for (let i = 0; i < n - 1; i++) {
+    if (slopes[i] === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+    } else {
+      const a = m[i] / slopes[i];
+      const b = m[i + 1] / slopes[i];
+      const mag = Math.hypot(a, b);
+      if (mag > 3) {
+        const t = 3 / mag;
+        m[i] = t * a * slopes[i];
+        m[i + 1] = t * b * slopes[i];
+      }
+    }
+  }
+
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i];
+    const cp1x = +(pts[i].x + h / 3).toFixed(2);
+    const cp1y = +(pts[i].y + (m[i] * h) / 3).toFixed(2);
+    const cp2x = +(pts[i + 1].x - h / 3).toFixed(2);
+    const cp2y = +(pts[i + 1].y - (m[i + 1] * h) / 3).toFixed(2);
+    d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
+  }
+  return d;
+};
+
+const linePath = points.length >= 2 ? smoothLinePath(points) : "";
+const areaPath =
+  points.length >= 2
+    ? `${linePath} L ${points[points.length - 1].x} ${chartH - padBottom} L ${points[0].x} ${chartH - padBottom} Z`
+    : "";
+
+const peakPoint =
+  points.length > 0
+    ? points.reduce(
+        (best, pt) => (pt.thousands > best.thousands ? pt : best),
+        points[0],
+      )
+    : null;
+const lowPoint =
+  points.length > 0
+    ? points.reduce(
+        (best, pt) => (pt.thousands < best.thousands ? pt : best),
+        points[0],
+      )
+    : null;
+const firstMonth = stepsStat.monthly[0]?.month ?? "Jan";
+const lastMonth =
+  stepsStat.monthly[stepsStat.monthly.length - 1]?.month ?? "Dec";
+const formattedAvgPerWalk = stepsStat.avgPerWalk.toLocaleString("en-US");
+const formattedDistance = stepsStat.distanceKm.toLocaleString("en-US");
+const chartAriaLabel =
+  peakPoint && lowPoint
+    ? `Monthly steps from ${firstMonth} to ${lastMonth}, peaking in ${peakPoint.month} at ${peakPoint.thousands}k and dipping in ${lowPoint.month} at ${lowPoint.thousands}k`
+    : "No walking activities logged yet this year";
+---
+
+<Card
+  as="section"
+  class="flex min-w-0 flex-col gap-4 p-6 shadow-contact max-[34rem]:p-4"
+  aria-labelledby="card-steps-title"
+>
+  <StatCardHeader
+    titleId="card-steps-title"
+    title={stepsStat.label}
+    icon="footprints"
+    updatedAt={stepsStat.updatedAt}
+  />
+
+  <StatHeroMetrics
+    kpi={stepsStat.value}
+    kpiLabel="steps"
+    metric1Value={formattedAvgPerWalk}
+    metric1Label="avg / walk"
+    metric2Value={`${formattedDistance} km`}
+    metric2Label="distance"
+  />
+
+  <div class="grid gap-3 border-t border-rule pt-4">
+    <div class="flex items-baseline justify-between font-mono text-[0.72rem] tracking-[0.02em] text-muted uppercase">
+      <span>Monthly pace</span>
+      <span>Steps / month</span>
+    </div>
+
+    <div class="grid grid-cols-[2.3rem_minmax(0,1fr)] items-stretch gap-2 pt-1">
+      <div
+        class="relative h-[188px] font-mono text-[0.7rem] text-muted tabular-nums"
+        aria-hidden="true"
+      >
+        {yTicks.map((t) => (
+          <span
+            class="absolute right-0 -translate-y-1/2"
+            style={`top: ${((yFor(t) / chartH) * 100).toFixed(2)}%`}
+          >
+            {t}k
+          </span>
+        ))}
+      </div>
+      <div class="relative h-[188px]" data-pace-plot>
+        <svg
+          class="block h-full w-full overflow-visible"
+          viewBox={`0 0 ${chartW} ${chartH}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={chartAriaLabel}
+        >
+          <defs>
+            <linearGradient id="pace-area-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop
+                offset="0%"
+                stop-color="var(--color-accent)"
+                stop-opacity="0.18"
+              />
+              <stop
+                offset="100%"
+                stop-color="var(--color-accent)"
+                stop-opacity="0.01"
+              />
+            </linearGradient>
+          </defs>
+          {yTicks.map((t) => (
+            <line
+              class="pace-gridline"
+              x1={padX}
+              y1={yFor(t)}
+              x2={chartW - padX}
+              y2={yFor(t)}
+              vector-effect="non-scaling-stroke"
+            />
+          ))}
+          {areaPath && <path d={areaPath} fill="url(#pace-area-fill)" />}
+          {linePath && (
+            <path
+              class="pace-line"
+              d={linePath}
+              fill="none"
+              vector-effect="non-scaling-stroke"
+            />
+          )}
+        </svg>
+
+        <span
+          class="pace-crosshair pointer-events-none absolute top-[5.8%] bottom-[9.6%] left-(--tip-x,50%) w-px -translate-x-1/2 opacity-0 transition-[opacity,left] duration-150 ease-out motion-reduce:transition-none"
+          data-pace-crosshair
+          aria-hidden="true"
+        />
+
+        {points.map((pt) => (
+          <span
+            class="pace-dot pointer-events-none absolute z-2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 scale-50 rounded-full border-2 border-plate bg-accent opacity-0 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none"
+            data-pace-dot={pt.idx}
+            style={`left: ${pt.leftPct}%; top: ${pt.topPct}%;`}
+            aria-hidden="true"
+          />
+        ))}
+
+        <div
+          class="absolute inset-0 z-3 grid auto-cols-[1fr] grid-flow-col"
+          role="group"
+          aria-label="Inspect monthly step totals"
+        >
+          {monthSlots.map((slot) =>
+            slot.hasData ? (
+              <button
+                type="button"
+                class="m-0 cursor-crosshair appearance-none border-0 bg-transparent p-0 outline-none focus-visible:rounded focus-visible:bg-[color-mix(in_oklab,var(--color-accent)_7%,transparent)]"
+                data-pace-hit={slot.idx}
+                data-month={slot.fullMonth}
+                data-steps={`${slot.thousands}k`}
+                data-meta={`${slot.avgPerWalkLabel} · ${slot.distanceLabel}`}
+                data-x={slot.leftPct}
+                data-y={slot.topPct}
+                aria-label={`${slot.fullMonth}: ${slot.thousands}k steps, ${slot.avgPerWalkLabel}, ${slot.distanceLabel}`}
+              />
+            ) : (
+              <span
+                class="m-0 cursor-default border-0 bg-transparent p-0"
+                data-pace-empty
+                aria-hidden="true"
+              />
+            ),
+          )}
+        </div>
+
+        <ChartTooltip
+          class="pace-tooltip"
+          dataRootAttr="data-pace-tooltip"
+          dataPrimaryAttr="data-pace-month"
+          dataValueAttr="data-pace-steps"
+          dataMetaAttr="data-pace-meta"
+        />
+      </div>
+    </div>
+
+    <div
+      class="flex justify-between pl-[calc(2.3rem+var(--space-xs))] font-mono text-[0.72rem] text-muted"
+      aria-hidden="true"
+    >
+      <span>Jan</span>
+      <span>Apr</span>
+      <span>Jul</span>
+      <span>Dec</span>
+    </div>
+  </div>
+</Card>
+
+<style>
+  .pace-gridline {
+    stroke: color-mix(in oklab, var(--color-rule) 75%, transparent);
+    stroke-width: 1;
+  }
+
+  .pace-line {
+    stroke: var(--color-mark);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pace-dot {
+    box-shadow: 0 0 0 3px
+      color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+
+  .pace-dot.is-active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .pace-crosshair {
+    background: color-mix(in oklab, var(--color-accent) 45%, transparent);
+  }
+
+  .pace-crosshair.is-visible {
+    opacity: 1;
+  }
+
+  :global(.pace-tooltip) {
+    left: clamp(78px, var(--tip-x, 50%), calc(100% - 78px));
+    top: var(--tip-y, 50%);
+    transform: translate(-50%, calc(-100% - 18px));
+  }
+
+  :global(.pace-tooltip.is-visible) {
+    opacity: 1;
+  }
+</style>
