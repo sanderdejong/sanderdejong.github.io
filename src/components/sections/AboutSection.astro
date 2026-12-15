@@ -1,0 +1,66 @@
+---
+import Card from "../ui/Card.astro";
+import Section from "../ui/Section.astro";
+---
+
+<Section id="about">
+  <h2 id="about-heading">
+    more about me<span class="period">.</span>
+  </h2>
+  <Card class="w-full p-[clamp(var(--space-lg),3.5vw,var(--space-xl))]">
+    <div class="grid w-full grid-cols-3 gap-x-10 gap-y-10 @max-[52rem]:grid-cols-1 @max-[52rem]:gap-y-6">
+      <section
+        class="flex min-w-0 flex-col gap-3"
+        aria-labelledby="about-build"
+      >
+        <h3
+          class="max-w-none text-[length:var(--text-title)] leading-[1.15] text-balance text-ink"
+          id="about-build"
+        >
+          What I build
+        </h3>
+        <p class="max-w-[56ch] text-[length:var(--text-md)] leading-[1.65] text-ink-2">
+          My background includes designing and implementing distributed systems,
+          building serverless and container-based architectures, and working
+          with infrastructure-as-code to support reliable deployments. I focus
+          on clean architecture, observability, and performance, with an
+          emphasis on maintainability and <span class="nowrap">long-term</span>{" "}
+          sustainability.
+        </p>
+      </section>
+      <section
+        class="flex min-w-0 flex-col gap-3 @max-[52rem]:border-t @max-[52rem]:border-rule @max-[52rem]:pt-6"
+        aria-labelledby="about-work"
+      >
+        <h3
+          class="max-w-none text-[length:var(--text-title)] leading-[1.15] text-balance text-ink"
+          id="about-work"
+        >
+          How I work
+        </h3>
+        <p class="max-w-[56ch] text-[length:var(--text-md)] leading-[1.65] text-ink-2">
+          I enjoy working closely with product managers, designers, and fellow
+          engineers to turn ideas into well-aligned technical solutions. I’m
+          comfortable taking ownership, giving and receiving feedback, and
+          adapting to changing requirements.
+        </p>
+      </section>
+      <section
+        class="flex min-w-0 flex-col gap-3 @max-[52rem]:border-t @max-[52rem]:border-rule @max-[52rem]:pt-6"
+        aria-labelledby="about-outside"
+      >
+        <h3
+          class="max-w-none text-[length:var(--text-title)] leading-[1.15] text-balance text-ink"
+          id="about-outside"
+        >
+          Outside work
+        </h3>
+        <p class="max-w-[56ch] text-[length:var(--text-md)] leading-[1.65] text-ink-2">
+          I enjoy bouldering and badminton, and I like to unwind by reading
+          fantasy. I am naturally curious and motivated by continuous
+          improvement, both professionally and personally.
+        </p>
+      </section>
+    </div>
+  </Card>
+</Section>

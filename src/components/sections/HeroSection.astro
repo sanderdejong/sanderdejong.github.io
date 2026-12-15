@@ -1,0 +1,29 @@
+---
+import Section from "../ui/Section.astro";
+---
+
+<Section>
+  <hgroup>
+    <h1 class="hero-title">
+      <span class="mb-[0.12em] block text-[clamp(1.5rem,1.8vw+0.85rem,2.35rem)] leading-[1.2] font-medium tracking-[-0.015em]">
+        hi, I am
+      </span>
+      <span class="nowrap">
+        Sander de Jong<span class="period">.</span>
+      </span>
+    </h1>
+    <p class="standfirst">Software &amp; AWS Cloud Engineer</p>
+  </hgroup>
+  <p>
+    I have over six years of professional experience, in both small teams and
+    large organizations. I specialize in cloud-native development, primarily
+    using Java and AWS.
+  </p>
+</Section>
+
+<style>
+  hgroup h1.hero-title {
+    font-size: min(clamp(2.75rem, 5vw + 0.85rem, 4.85rem), 12.2cqi);
+    line-height: 1.02;
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+import { contactChannels } from "../../../data/contact";
+import Section from "../../ui/Section.astro";
+import ContactCard from "./ContactCard.astro";
+---
+
+<Section id="contact">
+  <h2 id="contact-heading">
+    get in touch<span class="period">.</span>
+  </h2>
+  <ul class="m-0 grid w-[min(100%,48ch)] list-none gap-4 p-0">
+    {contactChannels.map((channel) => (
+      <ContactCard channel={channel} />
+    ))}
+  </ul>
+</Section>

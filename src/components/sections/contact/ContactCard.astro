@@ -1,0 +1,174 @@
+---
+import type { ContactChannel } from "../../../data/contact";
+import Card from "../../ui/Card.astro";
+import Icon from "../../ui/Icon.astro";
+
+interface Props {
+  channel: ContactChannel;
+}
+
+const { channel } = Astro.props;
+const titleId = `contact-${channel.id}`;
+const descId = `contact-${channel.id}-use`;
+const tabId = `contact-${channel.id}-tab`;
+---
+
+<li>
+  {channel.href ? (
+    <Card
+      as="a"
+      class:list={[
+        "contact-card grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 px-6 py-4 no-underline shadow-contact focus-visible:outline-offset-4 @max-[28rem]:gap-x-3 @max-[28rem]:p-4",
+        channel.brandClass,
+      ]}
+      href={channel.href}
+      target={channel.external ? "_blank" : undefined}
+      rel={channel.external ? "me noopener noreferrer" : undefined}
+      aria-labelledby={channel.external ? `${titleId} ${tabId}` : titleId}
+      aria-describedby={descId}
+    >
+      <Icon
+        name={channel.icon}
+        size={28}
+        class="contact-brand col-start-1 row-span-2 h-[1.65rem] w-[1.65rem] self-center"
+      />
+      <span
+        class="col-start-2 font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) text-ink @max-[28rem]:text-[length:var(--text-lg)]"
+        id={titleId}
+      >
+        {channel.name}
+      </span>
+      <span
+        class="col-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
+        id={descId}
+      >
+        {channel.description}
+      </span>
+      {channel.external && (
+        <span class="visually-hidden" id={tabId}>
+          {" "}
+          (opens in a new tab)
+        </span>
+      )}
+      <Icon
+        name={channel.external ? "external-link" : "arrow-right"}
+        size={24}
+        class="contact-icon col-start-3 row-span-2 h-5 w-5 self-center text-muted"
+      />
+    </Card>
+  ) : (
+    <Card
+      class:list={[
+        "contact-card contact-card--soon grid cursor-default grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-dashed px-6 py-4 shadow-none @max-[28rem]:gap-x-3 @max-[28rem]:p-4",
+        channel.brandClass,
+      ]}
+    >
+      <Icon
+        name={channel.icon}
+        size={28}
+        class="contact-brand col-start-1 row-span-2 h-[1.65rem] w-[1.65rem] self-center opacity-72"
+      />
+      <span
+        class="col-start-2 font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) text-ink @max-[28rem]:text-[length:var(--text-lg)]"
+        id={titleId}
+      >
+        {channel.name}
+      </span>
+      <span
+        class="col-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
+        id={descId}
+      >
+        {channel.description}
+      </span>
+    </Card>
+  )}
+</li>
+
+<style>
+  .contact-card {
+    transition:
+      background-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out),
+      border-color var(--dur-short) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out),
+      transform var(--dur-short) var(--ease-out);
+  }
+
+  /* Warm cards rest on paper with brand-tinted icons and bloom into subtle, theme-matched brand surfaces on hover. */
+  .contact-card--mail {
+    --brand-icon: var(--color-mark);
+    --brand-surface: var(--color-hover-surface);
+    --brand-border: var(--color-hover-border);
+  }
+
+  .contact-card--linkedin {
+    --brand-icon: var(--color-linkedin-icon);
+    --brand-surface: var(--color-linkedin-surface);
+    --brand-border: var(--color-linkedin-border);
+  }
+
+  .contact-card--deep {
+    --brand-icon: var(--color-ink);
+    --brand-icon-hover: var(--color-github-icon);
+    --brand-surface: var(--color-github-surface);
+    --brand-border: var(--color-github-border);
+  }
+
+  .contact-card--instagram {
+    --brand-icon: var(--color-instagram-icon);
+    --brand-surface: var(--color-instagram-surface);
+    --brand-border: var(--color-instagram-border);
+  }
+
+  :global(.contact-brand) {
+    color: var(--brand-icon);
+    transition:
+      color var(--dur-short) var(--ease-out),
+      transform var(--dur-short) var(--ease-out);
+  }
+
+  :global(.contact-icon) {
+    transition:
+      color var(--dur-short) var(--ease-out),
+      transform var(--dur-short) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a.contact-card:hover {
+      background: var(--brand-surface);
+      color: var(--color-ink);
+      border-color: var(--brand-border);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+
+    a.contact-card:active {
+      transform: translateY(0);
+    }
+
+    a.contact-card:hover :global(.contact-brand) {
+      color: var(--brand-icon-hover, var(--brand-icon));
+      transform: scale(1.06);
+    }
+
+    a.contact-card:hover :global(.contact-icon) {
+      color: var(--brand-icon-hover, var(--brand-icon));
+      transform: translateX(3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-card,
+    :global(.contact-brand),
+    :global(.contact-icon) {
+      transition: none;
+    }
+
+    a.contact-card:hover,
+    a.contact-card:active,
+    a.contact-card:hover :global(.contact-brand),
+    a.contact-card:hover :global(.contact-icon) {
+      transform: none;
+    }
+  }
+</style>

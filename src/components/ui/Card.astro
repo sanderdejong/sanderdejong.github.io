@@ -1,14 +1,14 @@
 ---
-import type { HTMLAttributes } from "astro/types";
+import type { HTMLAttributes, HTMLTag } from "astro/types";
 
-type Tag = "div" | "article" | "section" | "a" | "button";
+type Tag = Extract<HTMLTag, "div" | "article" | "section" | "a" | "button">;
 
-type Props = {
-  as?: Tag;
+type Props<T extends Tag = "div"> = {
+  as?: T;
   class?: string;
-} & HTMLAttributes<Tag>;
+} & HTMLAttributes<T>;
 
-const { as: Tag = "div", class: className, ...rest } = Astro.props;
+const { as: Tag = "div" as Tag, class: className, ...rest } = Astro.props;
 ---
 
 <Tag
@@ -16,7 +16,7 @@ const { as: Tag = "div", class: className, ...rest } = Astro.props;
     "relative rounded-card border border-border bg-plate text-ink shadow-card",
     className,
   ]}
-  {...rest}
+  {...(rest as Record<string, unknown>)}
 >
   <slot />
 </Tag>

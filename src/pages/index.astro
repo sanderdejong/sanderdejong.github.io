@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ContentWithHeading from "../components/ContentWithHeading.astro";
-import AboutSection from "../components/AboutSection.astro";
+import HeroSection from "../components/sections/HeroSection.astro";
+import AboutSection from "../components/sections/AboutSection.astro";
 import ProjectsSection from "../components/ProjectsSection.astro";
 import PhotographySection from "../components/PhotographySection.astro";
 import StatsSection from "../components/StatsSection.astro";
-import ContactSection from "../components/ContactSection.astro";
+import ContactSection from "../components/sections/contact/ContactSection.astro";
 
 const siteUrl = Astro.site?.toString() ?? "https://sanderdejong.dev/";
 const description =
@@ -61,23 +61,11 @@ const structuredData = {
 ---
 
 <BaseLayout pageDescription={description} structuredData={structuredData}>
-  <ContentWithHeading>
-    <hgroup>
-      <h1 class="hero-title">
-        <span class="hero-greeting">hi, I am</span>
-        <span class="nowrap">
-          Sander de Jong<span class="period">.</span>
-        </span>
-      </h1>
-      <p class="standfirst">Software &amp; AWS Cloud Engineer</p>
-    </hgroup>
-    <p>
-      I have over six years of professional experience, in both small teams and
-      large organizations. I specialize in cloud-native development, primarily
-      using Java and AWS.
-    </p>
-  </ContentWithHeading>
-  <div class="portfolio-sections" slot="sections">
+  <HeroSection />
+  <div
+    class="col-span-full grid min-w-0 gap-(--section-pad) pb-(--section-pad)"
+    slot="sections"
+  >
     <AboutSection />
     <ProjectsSection />
     <PhotographySection />
@@ -85,27 +73,3 @@ const structuredData = {
     <ContactSection />
   </div>
 </BaseLayout>
-
-<style>
-  hgroup h1.hero-title {
-    font-size: min(clamp(2.75rem, 5vw + 0.85rem, 4.85rem), 12.2cqi);
-    line-height: 1.02;
-  }
-
-  .hero-greeting {
-    display: block;
-    font-size: clamp(1.5rem, 1.8vw + 0.85rem, 2.35rem);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-    margin-bottom: 0.12em;
-  }
-
-  .portfolio-sections {
-    display: grid;
-    gap: var(--section-pad);
-    grid-column: 1 / -1;
-    min-width: 0;
-    padding-block-end: var(--section-pad);
-  }
-</style>
