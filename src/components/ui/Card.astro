@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Tag = "div" | "article" | "section" | "a" | "button";
+
+type Props = {
+  as?: Tag;
+  class?: string;
+} & HTMLAttributes<Tag>;
+
+const { as: Tag = "div", class: className, ...rest } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    "relative rounded-card border border-border bg-plate text-ink shadow-card",
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

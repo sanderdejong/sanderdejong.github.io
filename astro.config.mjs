@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 import { napiImageService } from "@astrojs/image-napi";
+import tailwindcss from "@tailwindcss/vite";
 
 import sitemap from "@astrojs/sitemap";
 
@@ -61,4 +62,7 @@ export default defineConfig({
         !/^\/(?:about|projects|contact)\/?$/.test(new URL(page).pathname),
     }),
   ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });

@@ -1,0 +1,47 @@
+---
+interface Props {
+  class?: string;
+  dataRootAttr: "data-pace-tooltip" | "data-pyramid-tooltip";
+  dataPrimaryAttr: "data-pace-month" | "data-pyramid-grade";
+  dataValueAttr: "data-pace-steps" | "data-pyramid-tops";
+  dataMetaAttr: "data-pace-meta" | "data-pyramid-meta";
+}
+
+const {
+  class: className,
+  dataRootAttr,
+  dataPrimaryAttr,
+  dataValueAttr,
+  dataMetaAttr,
+} = Astro.props;
+
+const rootAttr = { [dataRootAttr]: "" };
+const primaryAttr = { [dataPrimaryAttr]: "" };
+const valueAttr = { [dataValueAttr]: "" };
+const metaAttr = { [dataMetaAttr]: "" };
+---
+
+<div
+  class:list={[
+    "chart-tooltip pointer-events-none absolute z-4 min-w-[148px] rounded-pill border border-nav-border bg-nav-bg px-2.5 py-[7px] opacity-0 shadow-nav backdrop-blur-[10px] backdrop-saturate-[1.2] transition-[opacity,left,top] duration-150 ease-out motion-reduce:transition-none",
+    className,
+  ]}
+  role="status"
+  aria-live="polite"
+  {...rootAttr}
+>
+  <div class="flex items-baseline justify-between gap-3 text-[length:var(--text-xs)] leading-[1.25]">
+    <span
+      class="font-body font-medium whitespace-nowrap text-ink"
+      {...primaryAttr}
+    />
+    <span
+      class="font-mono font-medium text-accent tabular-nums"
+      {...valueAttr}
+    />
+  </div>
+  <div
+    class="mt-0.5 font-mono text-[0.68rem] leading-[1.3] whitespace-nowrap text-muted tabular-nums"
+    {...metaAttr}
+  />
+</div>
