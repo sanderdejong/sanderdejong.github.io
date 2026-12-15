@@ -1,0 +1,204 @@
+---
+import Icon from "../../ui/Icon.astro";
+import MobileDrawer from "./MobileDrawer.astro";
+import NavLinks from "./NavLinks.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<div class="nav-root" id="nav-root">
+  <nav class="nav-top relative z-(--z-raised) text-ink" aria-label="Main">
+    <div class="site-container flex items-center justify-between gap-4 pt-6 pb-2 max-[40rem]:pt-4 max-[40rem]:pb-1">
+      <NavLinks variant="top" />
+      <button
+        class="nav-menu-btn nav-top-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-nav-pill px-3 py-2 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-active transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-controls="nav-drawer"
+        aria-expanded="false"
+        hidden
+      >
+        <Icon name="menu" size={18} />
+        <span class="js-nav-current">Menu</span>
+      </button>
+      <ThemeToggle variant="top" />
+    </div>
+  </nav>
+
+  <nav
+    class="nav-dock pointer-events-none invisible fixed inset-x-0 bottom-[max(18px,env(safe-area-inset-bottom))] z-(--z-sticky-nav) mx-auto flex w-fit max-w-[calc(100%-var(--space-md))] translate-y-2 items-center gap-1 rounded-portrait border border-nav-border bg-nav-bg px-2 py-1 text-nav-ink opacity-0 shadow-nav backdrop-blur-[10px] backdrop-saturate-[1.2] contain-[layout_style] max-[40rem]:p-1"
+    id="nav-dock"
+    aria-label="Section navigation"
+    aria-hidden="true"
+    inert
+  >
+    <NavLinks variant="dock" />
+    <button
+      class="nav-menu-btn nav-dock-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-transparent px-3 py-2 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-ink transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
+      type="button"
+      aria-label="Open navigation menu"
+      aria-controls="nav-drawer"
+      aria-expanded="false"
+      hidden
+    >
+      <Icon name="menu" size={17} />
+      <span class="js-nav-current">Menu</span>
+    </button>
+    <span
+      class="mx-0.5 h-[18px] w-px shrink-0 bg-nav-border"
+      aria-hidden="true"
+    />
+    <ThemeToggle variant="dock" />
+  </nav>
+
+  <MobileDrawer />
+</div>
+
+<script>
+  import { initNavbar } from "../../../scripts/navbar";
+
+  initNavbar();
+</script>
+
+<style>
+  :global(.nav-top-link[aria-current="location"]),
+  :global(.nav-dock-link[aria-current="location"]),
+  :global(.nav-drawer-link[aria-current="location"]) {
+    color: var(--color-nav-active);
+    background: var(--color-nav-pill);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(.nav-top-link:hover) {
+      color: var(--color-ink);
+      background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+    }
+
+    :global(.nav-dock-link:hover),
+    :global(.nav-drawer-link:hover) {
+      color: var(--color-nav-ink);
+      background: color-mix(in oklab, var(--color-nav-ink) 8%, transparent);
+    }
+
+    :global(.nav-top-link[aria-current="location"]:hover),
+    :global(.nav-dock-link[aria-current="location"]:hover),
+    :global(.nav-drawer-link[aria-current="location"]:hover) {
+      color: var(--color-nav-active);
+      background: var(--color-nav-pill);
+    }
+
+    .nav-top-menu:hover {
+      background: color-mix(in oklab, var(--color-accent) 20%, transparent);
+    }
+
+    .nav-dock-menu:hover {
+      background: color-mix(in oklab, var(--color-nav-ink) 8%, transparent);
+    }
+
+    :global(.nav-top-theme:hover) {
+      color: var(--color-ink);
+      background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+    }
+
+    :global(.nav-dock-theme:hover) {
+      color: var(--color-nav-ink);
+      background: color-mix(in oklab, var(--color-nav-ink) 8%, transparent);
+    }
+
+    :global(.theme-btn:hover .theme-moon path),
+    :global(.theme-btn:hover .theme-sun circle) {
+      fill: currentColor;
+    }
+
+    :global(.theme-btn:active) {
+      transform: translateY(1px);
+    }
+  }
+
+  .nav-dock {
+    transition:
+      opacity var(--dur-long) var(--ease-in-out),
+      transform var(--dur-long) var(--ease-in-out),
+      visibility 0s linear var(--dur-long);
+  }
+
+  .nav-dock.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition:
+      opacity var(--dur-long) var(--ease-in-out),
+      transform var(--dur-long) var(--ease-in-out),
+      visibility 0s linear 0s;
+  }
+
+  :global(.theme-moon path),
+  :global(.theme-sun circle) {
+    fill: transparent;
+    transition: fill var(--dur-micro) var(--ease-out);
+  }
+
+  :global(.theme-btn[aria-pressed="false"] .theme-sun),
+  :global(.theme-btn[aria-pressed="true"] .theme-moon) {
+    display: none;
+  }
+
+  :global(.nav-drawer) {
+    transform: translateY(-8px) scale(0.97);
+    transition:
+      opacity 320ms var(--ease-in-out),
+      transform 320ms var(--ease-out);
+  }
+
+  :global(.nav-drawer[data-placement="below"]) {
+    transform-origin: top left;
+    transform: translateY(-8px) scale(0.97);
+  }
+
+  :global(.nav-drawer[data-placement="above"]) {
+    transform-origin: bottom center;
+    transform: translateY(8px) scale(0.97);
+  }
+
+  :global(.nav-drawer[data-open="true"]) {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  :global(.nav-drawer[data-closing="true"]) {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 280ms var(--ease-in-out),
+      transform 280ms var(--ease-in-out);
+  }
+
+  :global(.nav-drawer[data-closing="true"][data-placement="below"]) {
+    transform: translateY(-6px) scale(0.975);
+  }
+
+  :global(.nav-drawer[data-closing="true"][data-placement="above"]) {
+    transform: translateY(6px) scale(0.975);
+  }
+
+  @media (max-width: 36rem) {
+    .nav-root.has-mobile-drawer :global(.nav-top-list),
+    .nav-root.has-mobile-drawer :global(.nav-dock-list) {
+      display: none;
+    }
+
+    .nav-root.has-mobile-drawer .nav-menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-dock,
+    .nav-dock.is-visible,
+    :global(.nav-drawer),
+    :global(.theme-moon path),
+    :global(.theme-sun circle) {
+      transition: none;
+    }
+  }
+</style>

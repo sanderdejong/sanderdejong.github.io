@@ -1,0 +1,16 @@
+---
+interface Props {
+  author: string;
+}
+
+const { author } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="text-muted">
+  <div class="site-container flex justify-center pt-0 pb-[calc(var(--space-2xl)+var(--space-lg))] text-center">
+    <p class="m-0 text-[length:var(--text-sm)] text-inherit">
+      &copy; {year} {author}
+    </p>
+  </div>
+</footer>
