@@ -1,0 +1,68 @@
+---
+import { getImage } from "astro:assets";
+import { photoCategories } from "../../../data/photography";
+import Section from "../../ui/Section.astro";
+import PhotoCategoryCard from "./PhotoCategoryCard.astro";
+import PhotoLightbox from "./PhotoLightbox.astro";
+
+const serializedCategories = await Promise.all(
+  photoCategories.map(async (category) => ({
+    slug: category.slug,
+    title: category.title,
+    summary: category.summary,
+    photos: await Promise.all(
+      category.photos.map(async (photo) => {
+        const full = photo.src
+          ? await getImage({ src: photo.src, width: 1400, format: "webp" })
+          : null;
+        const thumb = photo.src
+          ? await getImage({ src: photo.src, width: 160, format: "webp" })
+          : null;
+        return {
+          id: photo.id,
+          title: photo.title,
+          alt: photo.alt,
+          src: full?.src ?? null,
+          thumbSrc: thumb?.src ?? full?.src ?? null,
+          width: photo.src?.width ?? null,
+          height: photo.src?.height ?? null,
+          aspect: photo.aspect ?? "3 / 2",
+          location: photo.location ?? null,
+          date: photo.date ?? null,
+          camera: photo.camera ?? null,
+          lens: photo.lens ?? null,
+          settings: photo.settings ?? null,
+        };
+      }),
+    ),
+  })),
+);
+---
+
+<Section id="photography">
+  <h2 id="photography-heading">
+    photography<span class="period">.</span>
+  </h2>
+  <ul
+    class="m-0 grid w-full list-none grid-cols-3 gap-6 p-0 @max-[52rem]:grid-cols-1"
+    role="list"
+  >
+    {photoCategories.map((category) => (
+      <PhotoCategoryCard category={category} />
+    ))}
+  </ul>
+
+  <PhotoLightbox />
+
+  <script
+    type="application/json"
+    id="photo-categories-data"
+    set:html={JSON.stringify(serializedCategories)}
+  />
+</Section>
+
+<script>
+  import { initPhotographyGallery } from "../../../scripts/photoLightbox";
+
+  initPhotographyGallery();
+</script>

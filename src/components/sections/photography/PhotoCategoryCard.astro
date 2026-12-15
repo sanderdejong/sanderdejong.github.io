@@ -1,0 +1,136 @@
+---
+import { Image } from "astro:assets";
+import type { PhotoCategory } from "../../../data/photography";
+import Card from "../../ui/Card.astro";
+import Icon from "../../ui/Icon.astro";
+
+interface Props {
+  category: PhotoCategory;
+}
+
+const { category } = Astro.props;
+const cover = category.photos[category.coverIndex ?? 0];
+const countLabel =
+  category.photos.length === 1 ? "1 photo" : `${category.photos.length} photos`;
+---
+
+<li class="flex min-w-0">
+  <Card
+    as="button"
+    type="button"
+    class="photo-category-card grid w-full cursor-pointer grid-rows-[auto_1fr] overflow-hidden p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    data-photo-category={category.slug}
+    aria-haspopup="dialog"
+    aria-controls="photo-dialog"
+  >
+    <span
+      class="block aspect-4/3 w-full overflow-hidden border-b border-border bg-paper-2"
+      aria-hidden="true"
+    >
+      {cover?.src ? (
+        <Image
+          class="photo-cover-img block h-full w-full object-cover"
+          src={cover.src}
+          alt=""
+          widths={[480, 768]}
+          sizes="(min-width: 52rem) 30vw, 92vw"
+          loading="eager"
+          decoding="async"
+        />
+      ) : (
+        <span class="grid h-full w-full place-items-center bg-paper-2 p-4">
+          <span class="grid h-full w-full place-items-center content-center gap-2 border border-dashed border-rule">
+            <span class="font-display text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-(--display-weight) tracking-(--tracking-display) text-ink uppercase">
+              {category.title.slice(0, 1)}
+              <span class="text-mark">.</span>
+            </span>
+            <span class="font-body text-[length:var(--text-sm)] text-muted">
+              Cover photo
+            </span>
+          </span>
+        </span>
+      )}
+    </span>
+    <span class="flex flex-col gap-2 p-4">
+      <span class="photo-card-title font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) decoration-transparent decoration-2 underline-offset-[0.16em]">
+        {category.title}
+      </span>
+      <span class="font-body text-[length:var(--text-md)] leading-[1.45] text-ink-2">
+        {category.summary}
+      </span>
+      <span class="mt-auto flex items-center justify-between gap-3 border-t border-rule pt-3 font-body text-[length:var(--text-sm)] font-medium text-muted">
+        <span>{countLabel}</span>
+        <Icon
+          name="arrow-right"
+          size={20}
+          class="photo-card-arrow h-[1.15rem] w-[1.15rem] text-mark"
+        />
+      </span>
+    </span>
+  </Card>
+</li>
+
+<style>
+  .photo-category-card {
+    transition:
+      box-shadow var(--dur-short) var(--ease-out),
+      border-color var(--dur-short) var(--ease-out),
+      transform var(--dur-short) var(--ease-out);
+  }
+
+  :global(.photo-cover-img) {
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+
+  .photo-card-title {
+    text-decoration-line: underline;
+    transition:
+      color var(--dur-micro) var(--ease-out),
+      text-decoration-color var(--dur-micro) var(--ease-out);
+  }
+
+  :global(.photo-card-arrow) {
+    transition: transform var(--dur-micro) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .photo-category-card:hover {
+      border-color: var(--color-hover-border);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-3px);
+    }
+
+    .photo-category-card:active {
+      transform: translateY(-1px);
+    }
+
+    .photo-category-card:hover :global(.photo-cover-img) {
+      transform: scale(1.03);
+    }
+
+    .photo-category-card:hover .photo-card-title {
+      color: var(--color-mark);
+      text-decoration-color: var(--color-mark);
+    }
+
+    .photo-category-card:hover :global(.photo-card-arrow) {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-category-card,
+    :global(.photo-cover-img),
+    .photo-card-title,
+    :global(.photo-card-arrow) {
+      transition: none;
+    }
+
+    .photo-category-card:hover,
+    .photo-category-card:active,
+    .photo-category-card:hover :global(.photo-cover-img),
+    .photo-category-card:hover :global(.photo-card-arrow) {
+      transform: none;
+    }
+  }
+</style>
