@@ -63,7 +63,7 @@ import IconButton from "../../ui/IconButton.astro";
         data-photo-backdrop
       >
         <div
-          class="photo-stage-media relative grid h-full min-h-0 w-full min-w-0 touch-pan-y touch-pinch-zoom place-items-center overflow-hidden"
+          class="photo-stage-media relative grid h-full min-h-0 w-full min-w-0 snap-x snap-mandatory auto-cols-[100%] grid-flow-col overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           data-photo-media
           data-photo-backdrop
         />
@@ -164,8 +164,19 @@ import IconButton from "../../ui/IconButton.astro";
     }
   }
 
-  .photo-stage-media > :global(*) {
-    grid-area: 1 / 1;
+  .photo-stage-media[data-sliding="true"] {
+    scroll-snap-type: none;
+  }
+
+  .photo-stage-media > :global(.photo-slide) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
   }
 
   .photo-stage-media :global(.photo-frame) {

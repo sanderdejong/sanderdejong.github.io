@@ -1,4 +1,4 @@
-import { SLIDE_DURATION_MS, SLIDE_EASING } from "../utils/slideMotion";
+import { SLIDE_DURATION_MS, easeSlide } from "../utils/slideMotion";
 
 export interface SerializedPhoto {
   id: string;
@@ -51,7 +51,8 @@ export function initPhotographyGallery() {
   let activeCategory: SerializedCategory | null = null;
   let activeIndex = 0;
   let lastTrigger: HTMLButtonElement | null = null;
-  let renderToken = 0;
+  let openToken = 0;
+  let animRafId = 0;
   const imageCache = new Map<string, Promise<HTMLImageElement>>();
 
   const syncWatermarkFit = () => {
@@ -205,106 +206,69 @@ export function initPhotographyGallery() {
   thumbsEl?.addEventListener("scroll", updateThumbFades, { passive: true });
   window.addEventListener("resize", () => {
     if (dialog.open) {
+      if (mediaEl && !animRafId) {
+        mediaEl.scrollLeft = activeIndex * mediaEl.clientWidth;
+      }
       updateThumbFades();
       syncWatermarkFit();
     }
   });
 
-  const swapStageMedia = (nextEl: HTMLElement, direction: number) => {
-    if (!mediaEl) return;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const currentEl = mediaEl.querySelector<HTMLElement>(
-      ':scope > :not([data-exiting="true"])',
-    );
-
-    if (
-      !currentEl ||
-      direction === 0 ||
-      reducedMotion ||
-      typeof nextEl.animate !== "function"
-    ) {
-      mediaEl.replaceChildren(nextEl);
-      return;
-    }
-
-    mediaEl
-      .querySelectorAll('[data-exiting="true"]')
-      .forEach((el) => el.remove());
-
-    const distance = mediaEl.clientWidth + 32;
-    const duration = SLIDE_DURATION_MS;
-    const easing = SLIDE_EASING;
-    currentEl.dataset.exiting = "true";
-    currentEl.style.pointerEvents = "none";
-
-    mediaEl.appendChild(nextEl);
-
-    const outAnim = currentEl.animate(
-      [
-        { transform: "translateX(0)" },
-        { transform: `translateX(${-direction * distance}px)` },
-      ],
-      { duration, easing, fill: "forwards" },
-    );
-    outAnim.addEventListener("finish", () => currentEl.remove(), {
-      once: true,
-    });
-
-    nextEl.animate(
-      [
-        { transform: `translateX(${direction * distance}px)` },
-        { transform: "translateX(0)" },
-      ],
-      { duration, easing },
-    );
+  const cancelSlideAnimation = () => {
+    if (!animRafId) return;
+    window.cancelAnimationFrame(animRafId);
+    animRafId = 0;
+    if (mediaEl) delete mediaEl.dataset.sliding;
   };
 
-  const renderPhoto = (index: number, direction = 0) => {
-    if (!activeCategory || !mediaEl || !counterEl || !thumbsEl) return;
+  const buildStageFrame = async (
+    photo: SerializedPhoto,
+  ): Promise<HTMLElement> => {
+    if (photo.src) {
+      const loadedImg = await preloadPhoto(
+        photo.src,
+        photo.alt,
+        photo.width,
+        photo.height,
+      );
+      const frame = document.createElement("div");
+      frame.className = "photo-frame";
+      const displayImg = loadedImg.cloneNode(false) as HTMLImageElement;
+      displayImg.alt = photo.alt;
+      frame.appendChild(displayImg);
+      const watermark = buildWatermark(photo);
+      if (watermark) frame.appendChild(watermark);
+      return frame;
+    }
+
+    const frame = document.createElement("div");
+    frame.className = "photo-stage-placeholder";
+    frame.style.aspectRatio = photo.aspect;
+
+    const label = document.createElement("span");
+    label.className = "photo-stage-placeholder-title";
+    label.textContent = photo.title;
+
+    const hint = document.createElement("span");
+    hint.className = "photo-stage-placeholder-hint";
+    hint.textContent = `${photo.aspect.replace(/\s+/g, "")} frame`;
+
+    frame.append(label, hint);
+    return frame;
+  };
+
+  const syncPhotoChrome = (index: number) => {
+    if (!activeCategory || !counterEl || !thumbsEl) return;
     const total = activeCategory.photos.length;
     if (total === 0) return;
 
-    activeIndex = ((index % total) + total) % total;
+    const clamped = Math.max(0, Math.min(total - 1, index));
+    activeIndex = clamped;
     const photo = activeCategory.photos[activeIndex];
-    const token = ++renderToken;
 
     counterEl.textContent = `${activeIndex + 1} / ${total}`;
     if (statusEl) {
       statusEl.textContent = `${photo.title}, photo ${activeIndex + 1} of ${total}`;
-    }
-
-    if (photo.src) {
-      preloadPhoto(photo.src, photo.alt, photo.width, photo.height).then(
-        (loadedImg) => {
-          if (token !== renderToken || !mediaEl) return;
-          const frame = document.createElement("div");
-          frame.className = "photo-frame";
-          const displayImg = loadedImg.cloneNode(false) as HTMLImageElement;
-          displayImg.alt = photo.alt;
-          frame.appendChild(displayImg);
-          const watermark = buildWatermark(photo);
-          if (watermark) frame.appendChild(watermark);
-          swapStageMedia(frame, direction);
-          requestAnimationFrame(syncWatermarkFit);
-        },
-      );
-    } else {
-      const frame = document.createElement("div");
-      frame.className = "photo-stage-placeholder";
-      frame.style.aspectRatio = photo.aspect;
-
-      const label = document.createElement("span");
-      label.className = "photo-stage-placeholder-title";
-      label.textContent = photo.title;
-
-      const hint = document.createElement("span");
-      hint.className = "photo-stage-placeholder-hint";
-      hint.textContent = `${photo.aspect.replace(/\s+/g, "")} frame`;
-
-      frame.append(label, hint);
-      swapStageMedia(frame, direction);
     }
 
     const reducedMotion = window.matchMedia(
@@ -325,18 +289,65 @@ export function initPhotographyGallery() {
         }
       });
 
-    if (prevBtn) prevBtn.disabled = total <= 1;
-    if (nextBtn) nextBtn.disabled = total <= 1;
+    if (prevBtn) prevBtn.disabled = activeIndex <= 0 || total <= 1;
+    if (nextBtn) nextBtn.disabled = activeIndex >= total - 1 || total <= 1;
     preloadAdjacent(activeCategory, activeIndex);
     requestAnimationFrame(updateThumbFades);
   };
 
+  const scrollToPhoto = (index: number) => {
+    if (!activeCategory || !mediaEl) return;
+    const total = activeCategory.photos.length;
+    if (total === 0) return;
+
+    const clamped = Math.max(0, Math.min(total - 1, index));
+    if (clamped === activeIndex) return;
+
+    syncPhotoChrome(clamped);
+    cancelSlideAnimation();
+
+    const targetLeft = clamped * mediaEl.clientWidth;
+    const startLeft = mediaEl.scrollLeft;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (reducedMotion || Math.abs(targetLeft - startLeft) < 1) {
+      mediaEl.scrollLeft = targetLeft;
+      return;
+    }
+
+    const startTime = performance.now();
+    mediaEl.dataset.sliding = "true";
+
+    const step = (now: number) => {
+      if (!mediaEl) return;
+      const progress = Math.min(1, (now - startTime) / SLIDE_DURATION_MS);
+      const currentTarget = clamped * mediaEl.clientWidth;
+      mediaEl.scrollLeft =
+        startLeft + (currentTarget - startLeft) * easeSlide(progress);
+
+      if (progress < 1) {
+        animRafId = window.requestAnimationFrame(step);
+        return;
+      }
+
+      animRafId = 0;
+      mediaEl.scrollLeft = currentTarget;
+      delete mediaEl.dataset.sliding;
+    };
+
+    animRafId = window.requestAnimationFrame(step);
+  };
+
   const openCategory = (slug: string, trigger: HTMLButtonElement) => {
     const category = categories.find((item) => item.slug === slug);
-    if (!category || !titleEl || !thumbsEl) return;
+    if (!category || !titleEl || !thumbsEl || !mediaEl) return;
 
+    cancelSlideAnimation();
     activeCategory = category;
     lastTrigger = trigger;
+    const token = ++openToken;
 
     titleEl.replaceChildren(
       document.createTextNode(category.title.toLowerCase()),
@@ -347,6 +358,8 @@ export function initPhotographyGallery() {
     );
 
     thumbsEl.replaceChildren();
+    mediaEl.replaceChildren();
+
     category.photos.forEach((photo, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -368,17 +381,32 @@ export function initPhotographyGallery() {
       }
 
       btn.addEventListener("click", () => {
-        if (idx === activeIndex) return;
-        renderPhoto(idx, idx > activeIndex ? 1 : -1);
+        scrollToPhoto(idx);
       });
       thumbsEl.appendChild(btn);
+
+      const slide = document.createElement("div");
+      slide.className = "photo-slide";
+      slide.setAttribute("data-photo-backdrop", "");
+      mediaEl.appendChild(slide);
+
+      buildStageFrame(photo).then((frame) => {
+        if (token !== openToken) return;
+        slide.replaceChildren(frame);
+        if (photo.src) {
+          requestAnimationFrame(syncWatermarkFit);
+        }
+      });
     });
 
-    mediaEl?.replaceChildren();
-    renderPhoto(0);
+    mediaEl.scrollLeft = 0;
+    syncPhotoChrome(0);
     preloadCategory(category);
     dialog.showModal();
-    requestAnimationFrame(updateThumbFades);
+    requestAnimationFrame(() => {
+      mediaEl.scrollLeft = 0;
+      updateThumbFades();
+    });
     if (document.documentElement.dataset.input === "pointer") {
       dialog.focus({ preventScroll: true });
     } else {
@@ -491,8 +519,8 @@ export function initPhotographyGallery() {
     window.setTimeout(finish, 360);
   };
 
-  prevBtn?.addEventListener("click", () => renderPhoto(activeIndex - 1, -1));
-  nextBtn?.addEventListener("click", () => renderPhoto(activeIndex + 1, 1));
+  prevBtn?.addEventListener("click", () => scrollToPhoto(activeIndex - 1));
+  nextBtn?.addEventListener("click", () => scrollToPhoto(activeIndex + 1));
   closeBtn?.addEventListener("click", closeDialog);
 
   dialog.addEventListener("cancel", (event) => {
@@ -505,7 +533,8 @@ export function initPhotographyGallery() {
     (event) => {
       const target = event.target as HTMLElement | null;
       if (
-        target?.closest("[data-photo-thumbs]") &&
+        (target?.closest("[data-photo-thumbs]") ||
+          target?.closest("[data-photo-media]")) &&
         Math.abs(event.deltaX) > Math.abs(event.deltaY)
       ) {
         return;
@@ -523,7 +552,12 @@ export function initPhotographyGallery() {
     (event) => {
       if (event.touches.length > 1) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("[data-photo-thumbs]")) return;
+      if (
+        target?.closest("[data-photo-thumbs]") ||
+        target?.closest("[data-photo-media]")
+      ) {
+        return;
+      }
       if (dialog.scrollHeight > dialog.clientHeight) return;
       event.preventDefault();
     },
@@ -540,65 +574,41 @@ export function initPhotographyGallery() {
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      renderPhoto(activeIndex - 1, -1);
+      scrollToPhoto(activeIndex - 1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      renderPhoto(activeIndex + 1, 1);
+      scrollToPhoto(activeIndex + 1);
     }
   });
 
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchActive = false;
+  mediaEl?.addEventListener("wheel", cancelSlideAnimation, { passive: true });
+  mediaEl?.addEventListener("touchstart", cancelSlideAnimation, {
+    passive: true,
+  });
 
+  let scrollRafId = 0;
   mediaEl?.addEventListener(
-    "touchstart",
-    (event) => {
-      if (event.touches.length !== 1) {
-        touchActive = false;
-        return;
-      }
-      touchStartX = event.touches[0].clientX;
-      touchStartY = event.touches[0].clientY;
-      touchActive = true;
-    },
-    { passive: true },
-  );
-
-  mediaEl?.addEventListener(
-    "touchend",
-    (event) => {
-      if (
-        !touchActive ||
-        !activeCategory ||
-        activeCategory.photos.length <= 1
-      ) {
-        touchActive = false;
-        return;
-      }
-      touchActive = false;
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      const dx = touch.clientX - touchStartX;
-      const dy = touch.clientY - touchStartY;
-      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (dx < 0) {
-          renderPhoto(activeIndex + 1, 1);
-        } else {
-          renderPhoto(activeIndex - 1, -1);
-        }
-      }
-    },
-    { passive: true },
-  );
-
-  mediaEl?.addEventListener(
-    "touchcancel",
+    "scroll",
     () => {
-      touchActive = false;
+      if (animRafId || scrollRafId) return;
+      scrollRafId = window.requestAnimationFrame(() => {
+        scrollRafId = 0;
+        if (animRafId || !mediaEl) return;
+        const slideWidth = mediaEl.clientWidth;
+        if (slideWidth <= 0) return;
+        syncPhotoChrome(Math.round(mediaEl.scrollLeft / slideWidth));
+      });
     },
     { passive: true },
   );
+
+  mediaEl?.addEventListener("scrollend", () => {
+    if (animRafId || !mediaEl) return;
+    const slideWidth = mediaEl.clientWidth;
+    if (slideWidth > 0) {
+      syncPhotoChrome(Math.round(mediaEl.scrollLeft / slideWidth));
+    }
+  });
 
   dialog.addEventListener("close", () => {
     if (document.documentElement.dataset.input === "pointer") {
