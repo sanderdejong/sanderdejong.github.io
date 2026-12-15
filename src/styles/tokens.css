@@ -148,6 +148,21 @@
   --display-weight: 600;
 }
 
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --gap-columns: 16px;
+  }
+}
+
 :root.dark {
   color-scheme: dark;
   --portrait-brightness: 0.94;
