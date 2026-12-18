@@ -58,6 +58,7 @@
 
   --ease-out: var(--ease-out);
   --ease-in-out: var(--ease-in-out);
+  --ease-entrance: var(--ease-entrance);
 }
 
 @layer base {

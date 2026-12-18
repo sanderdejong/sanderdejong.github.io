@@ -29,17 +29,15 @@ import Section from "../ui/Section.astro";
 
   @media (prefers-reduced-motion: no-preference) {
     hgroup h1.hero-title {
-      animation: hero-rise 580ms cubic-bezier(0.22, 0.82, 0.26, 1) 0ms both;
+      animation: hero-rise 580ms var(--ease-entrance) 0ms both;
     }
 
     hgroup .standfirst {
-      animation: hero-rise-subtle 560ms cubic-bezier(0.22, 0.82, 0.26, 1) 90ms
-        both;
+      animation: hero-rise-subtle 560ms var(--ease-entrance) 90ms both;
     }
 
     hgroup + p {
-      animation: hero-rise-subtle 560ms cubic-bezier(0.22, 0.82, 0.26, 1) 165ms
-        both;
+      animation: hero-rise-subtle 560ms var(--ease-entrance) 165ms both;
     }
   }
 

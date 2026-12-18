@@ -78,7 +78,7 @@ export function initProjectsCarousel() {
     if (announce && changed) announceSlide(activeIndex);
   };
 
-  const scrollToIndex = (index: number) => {
+  const scrollToIndex = (index: number, instant = false) => {
     const clamped = Math.max(0, Math.min(total - 1, index));
     if (clamped === activeIndex) return;
     activeIndex = clamped;
@@ -91,7 +91,11 @@ export function initProjectsCarousel() {
     const targetLeft = slides[clamped].offsetLeft - slides[0].offsetLeft;
     const startLeft = track.scrollLeft;
 
-    if (prefersReducedMotion() || Math.abs(targetLeft - startLeft) < 1) {
+    if (
+      instant ||
+      prefersReducedMotion() ||
+      Math.abs(targetLeft - startLeft) < 1
+    ) {
       track.scrollLeft = targetLeft;
       return;
     }
@@ -134,10 +138,10 @@ export function initProjectsCarousel() {
   carousel.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      scrollToIndex(activeIndex - 1);
+      scrollToIndex(activeIndex - 1, true);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      scrollToIndex(activeIndex + 1);
+      scrollToIndex(activeIndex + 1, true);
     }
   });
 

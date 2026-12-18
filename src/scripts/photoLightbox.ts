@@ -302,7 +302,7 @@ export function initPhotographyGallery() {
     requestAnimationFrame(updateThumbFades);
   };
 
-  const scrollToPhoto = (index: number) => {
+  const scrollToPhoto = (index: number, instant = false) => {
     if (!activeCategory || !mediaEl) return;
     const total = activeCategory.photos.length;
     if (total === 0) return;
@@ -319,7 +319,7 @@ export function initPhotographyGallery() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (reducedMotion || Math.abs(targetLeft - startLeft) < 1) {
+    if (instant || reducedMotion || Math.abs(targetLeft - startLeft) < 1) {
       mediaEl.scrollLeft = targetLeft;
       return;
     }
@@ -794,10 +794,10 @@ export function initPhotographyGallery() {
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      scrollToPhoto(activeIndex - 1);
+      scrollToPhoto(activeIndex - 1, true);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      scrollToPhoto(activeIndex + 1);
+      scrollToPhoto(activeIndex + 1, true);
     }
   });
 

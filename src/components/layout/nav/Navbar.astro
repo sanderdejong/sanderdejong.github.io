@@ -79,7 +79,7 @@ import ThemeToggle from "./ThemeToggle.astro";
 
   :global(.nav-pill-track[data-ready="true"]) {
     transition:
-      clip-path 300ms var(--ease-out),
+      clip-path 300ms var(--ease-in-out),
       opacity 180ms var(--ease-out);
   }
 
@@ -134,7 +134,7 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
 
   :global(.theme-btn:active) {
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
 
   .nav-menu-btn:active {
