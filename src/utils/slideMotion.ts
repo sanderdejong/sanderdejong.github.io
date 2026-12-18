@@ -1,4 +1,4 @@
-export const SLIDE_DURATION_MS = 350;
+export const SLIDE_DURATION_MS = 300;
 
 // Mirrors --ease-entrance in tokens.css; JS needs the raw control points.
 
