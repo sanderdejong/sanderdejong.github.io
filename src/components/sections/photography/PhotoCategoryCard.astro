@@ -82,7 +82,7 @@ const countLabel =
   }
 
   :global(.photo-cover-img) {
-    transition: transform var(--dur-long) var(--ease-out);
+    transition: transform 280ms var(--ease-out);
   }
 
   .photo-cover-frame::after {
@@ -114,10 +114,6 @@ const countLabel =
       transform: translateY(-3px);
     }
 
-    .photo-category-card:active {
-      transform: translateY(-1px);
-    }
-
     .photo-category-card:hover :global(.photo-cover-img) {
       transform: scale(1.03);
     }
@@ -132,10 +128,24 @@ const countLabel =
     }
   }
 
+  .photo-category-card:active {
+    transform: scale(0.98);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .photo-category-card,
+    .photo-category-card {
+      transition:
+        border-color 140ms ease,
+        box-shadow 140ms ease;
+    }
+
+    .photo-card-title {
+      transition:
+        color 120ms ease,
+        text-decoration-color 120ms ease;
+    }
+
     :global(.photo-cover-img),
-    .photo-card-title,
     :global(.photo-card-arrow) {
       transition: none;
     }

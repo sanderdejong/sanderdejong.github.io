@@ -10,7 +10,13 @@ import IconButton from "../../ui/IconButton.astro";
   tabindex="-1"
 >
   <div
-    class="relative grid h-full w-full grid-rows-[auto_minmax(0,1fr)] gap-3 px-6 pt-4 pb-6 max-[48rem]:gap-2 max-[48rem]:px-3 max-[48rem]:pt-3 max-[48rem]:pb-4"
+    class="photo-dialog-scrim pointer-events-none fixed inset-0 -z-10"
+    data-photo-scrim
+    aria-hidden="true"
+  />
+  <div
+    class="photo-dialog-shell relative grid h-full w-full grid-rows-[auto_minmax(0,1fr)] gap-3 px-6 pt-4 pb-6 max-[48rem]:gap-2 max-[48rem]:px-3 max-[48rem]:pt-3 max-[48rem]:pb-4"
+    data-photo-shell
     data-photo-backdrop
   >
     <p
@@ -19,7 +25,10 @@ import IconButton from "../../ui/IconButton.astro";
       aria-atomic="true"
       data-photo-status
     />
-    <header class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-4 max-[48rem]:grid-cols-[minmax(0,1fr)_auto] max-[48rem]:gap-2">
+    <header
+      class="photo-dialog-chrome grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-4 max-[48rem]:grid-cols-[minmax(0,1fr)_auto] max-[48rem]:gap-2"
+      data-photo-chrome
+    >
       <div class="flex min-w-0 items-baseline gap-3 justify-self-start whitespace-nowrap">
         <h3
           id="photo-dialog-title"
@@ -50,28 +59,30 @@ import IconButton from "../../ui/IconButton.astro";
       data-photo-backdrop
     >
       <IconButton
-        class="photo-nav-btn text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pop disabled:cursor-not-allowed disabled:opacity-30 max-[48rem]:left-2"
+        class="photo-nav-btn photo-dialog-chrome text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pop disabled:cursor-not-allowed disabled:opacity-30 max-[48rem]:left-2"
         data-photo-prev
+        data-photo-chrome
         aria-label="Previous photo"
       >
         <Icon name="arrow-left" size={20} />
       </IconButton>
 
       <figure
-        class="m-0 grid h-full min-h-0 w-full min-w-0 place-items-center max-[48rem]:col-start-1 max-[48rem]:row-start-1"
+        class="photo-stage m-0 grid h-full min-h-0 w-full min-w-0 place-items-center max-[48rem]:col-start-1 max-[48rem]:row-start-1"
         data-photo-stage
         data-photo-backdrop
       >
         <div
-          class="photo-stage-media relative grid h-full min-h-0 w-full min-w-0 snap-x snap-mandatory auto-cols-[100%] grid-flow-col overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          class="photo-stage-media relative grid h-full min-h-0 w-full min-w-0 snap-x snap-mandatory touch-pan-x auto-cols-[100%] grid-flow-col overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           data-photo-media
           data-photo-backdrop
         />
       </figure>
 
       <IconButton
-        class="photo-nav-btn text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pop disabled:cursor-not-allowed disabled:opacity-30 max-[48rem]:right-2"
+        class="photo-nav-btn photo-dialog-chrome text-band-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pop disabled:cursor-not-allowed disabled:opacity-30 max-[48rem]:right-2"
         data-photo-next
+        data-photo-chrome
         aria-label="Next photo"
       >
         <Icon name="arrow-right" size={20} />
@@ -81,60 +92,85 @@ import IconButton from "../../ui/IconButton.astro";
 </dialog>
 
 <style>
-  /* Full-bleed lightbox modal transitions, backdrop, and dynamic DOM sub-elements */
+  /* Full-bleed lightbox modal transitions, scrim backdrop, and dynamic DOM sub-elements */
   .photo-dialog {
-    transform: translateY(10px) scale(0.975);
     transition:
-      opacity 320ms var(--ease-in-out),
-      transform 320ms var(--ease-out),
-      overlay 320ms allow-discrete,
-      display 320ms allow-discrete;
+      opacity 300ms var(--ease-out),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
   }
 
   .photo-dialog[open] {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 
   .photo-dialog[data-closing="true"] {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
     pointer-events: none;
-    transition:
-      opacity 280ms var(--ease-in-out),
-      transform 280ms var(--ease-in-out);
+    transition: opacity 220ms var(--ease-out);
   }
 
   @starting-style {
     .photo-dialog[open] {
       opacity: 0;
-      transform: translateY(10px) scale(0.975);
     }
   }
 
   .photo-dialog::backdrop {
-    background: color-mix(in oklab, var(--color-band-shadow) 95%, transparent);
-    backdrop-filter: blur(6px);
-    opacity: 0;
-    transition:
-      opacity 320ms var(--ease-in-out),
-      overlay 320ms allow-discrete,
-      display 320ms allow-discrete;
+    background: transparent;
   }
 
-  .photo-dialog[open]::backdrop {
+  .photo-dialog-scrim {
+    background: color-mix(in oklab, var(--color-band-shadow) 95%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     opacity: 1;
   }
 
-  .photo-dialog[data-closing="true"]::backdrop {
-    opacity: 0;
-    transition: opacity 280ms var(--ease-in-out);
+  .photo-dialog-shell {
+    transform: translateY(10px) scale(0.975);
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .photo-dialog[open] .photo-dialog-shell {
+    transform: translateY(0) scale(1);
+  }
+
+  .photo-dialog[data-closing="true"] .photo-dialog-shell {
+    transform: translateY(8px) scale(0.98);
+    transition: transform 220ms var(--ease-out);
   }
 
   @starting-style {
-    .photo-dialog[open]::backdrop {
-      opacity: 0;
+    .photo-dialog[open] .photo-dialog-shell {
+      transform: translateY(10px) scale(0.975);
     }
+  }
+
+  .photo-dialog[data-swipe-settling="true"] .photo-stage {
+    transition:
+      transform 300ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+
+  .photo-dialog[data-swipe-settling="true"] .photo-dialog-scrim,
+  .photo-dialog[data-swipe-settling="true"] .photo-dialog-chrome {
+    transition: opacity 240ms var(--ease-out);
+  }
+
+  .photo-dialog[data-swipe-dismissing="true"] {
+    pointer-events: none;
+  }
+
+  .photo-dialog[data-swipe-dismissing="true"] .photo-stage {
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+
+  .photo-dialog[data-swipe-dismissing="true"] .photo-dialog-scrim,
+  .photo-dialog[data-swipe-dismissing="true"] .photo-dialog-chrome {
+    transition: opacity 200ms var(--ease-out);
   }
 
   .photo-dialog-title :global(.period) {
@@ -146,6 +182,7 @@ import IconButton from "../../ui/IconButton.astro";
     transition:
       color var(--dur-micro) var(--ease-out),
       transform var(--dur-micro) var(--ease-out),
+      scale var(--dur-micro) var(--ease-out),
       opacity var(--dur-micro) var(--ease-out);
   }
 
@@ -162,6 +199,11 @@ import IconButton from "../../ui/IconButton.astro";
     .photo-nav-btn[data-photo-next]:hover:not(:disabled) {
       transform: translateX(2px);
     }
+  }
+
+  .photo-dialog-close:active,
+  .photo-nav-btn:active:not(:disabled) {
+    scale: 0.93;
   }
 
   .photo-stage-media[data-sliding="true"] {
@@ -343,7 +385,12 @@ import IconButton from "../../ui/IconButton.astro";
     overflow: hidden;
     transition:
       border-color var(--dur-micro) var(--ease-out),
-      opacity var(--dur-micro) var(--ease-out);
+      opacity var(--dur-micro) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+
+  .photo-thumbs :global(.photo-thumb:active) {
+    transform: scale(0.95);
   }
 
   .photo-thumbs :global(.photo-thumb img) {
@@ -401,11 +448,57 @@ import IconButton from "../../ui/IconButton.astro";
 
   @media (prefers-reduced-motion: reduce) {
     .photo-dialog,
-    .photo-dialog::backdrop,
+    .photo-dialog[open],
+    .photo-dialog[data-closing="true"] {
+      transition:
+        opacity 150ms ease,
+        overlay 150ms allow-discrete,
+        display 150ms allow-discrete;
+    }
+
+    .photo-dialog-shell,
+    .photo-dialog[open] .photo-dialog-shell,
+    .photo-dialog[data-closing="true"] .photo-dialog-shell {
+      transform: none;
+      transition: none;
+    }
+
+    @starting-style {
+      .photo-dialog[open] {
+        opacity: 0;
+      }
+
+      .photo-dialog[open] .photo-dialog-shell {
+        transform: none;
+      }
+    }
+
+    .photo-dialog[data-swipe-settling="true"] .photo-stage,
+    .photo-dialog[data-swipe-dismissing="true"] .photo-stage {
+      transition: opacity 150ms ease;
+    }
+
+    .photo-dialog[data-swipe-settling="true"] .photo-dialog-scrim,
+    .photo-dialog[data-swipe-settling="true"] .photo-dialog-chrome,
+    .photo-dialog[data-swipe-dismissing="true"] .photo-dialog-scrim,
+    .photo-dialog[data-swipe-dismissing="true"] .photo-dialog-chrome {
+      transition: opacity 150ms ease;
+    }
+
     .photo-dialog-close,
     .photo-nav-btn,
     .photo-thumbs :global(.photo-thumb) {
-      transition: none;
+      transition:
+        color 120ms ease,
+        border-color 120ms ease,
+        opacity 120ms ease;
+    }
+
+    .photo-dialog-close:active,
+    .photo-nav-btn:active:not(:disabled),
+    .photo-thumbs :global(.photo-thumb:active) {
+      scale: none;
+      transform: none;
     }
   }
 </style>

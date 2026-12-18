@@ -1,6 +1,6 @@
-export const SLIDE_DURATION_MS = 640;
+export const SLIDE_DURATION_MS = 560;
 
-const [X1, Y1, X2, Y2] = [0.25, 0.65, 0.25, 1] as const;
+const [X1, Y1, X2, Y2] = [0.22, 0.82, 0.26, 1] as const;
 
 export const SLIDE_EASING = `cubic-bezier(${X1}, ${Y1}, ${X2}, ${Y2})`;
 

@@ -84,6 +84,7 @@ export function initProjectsCarousel() {
     activeIndex = clamped;
     renderSlides(clamped);
     renderDots(clamped);
+    renderButtons(clamped);
     announceSlide(clamped);
     cancelSlideAnimation();
 
@@ -92,7 +93,6 @@ export function initProjectsCarousel() {
 
     if (prefersReducedMotion() || Math.abs(targetLeft - startLeft) < 1) {
       track.scrollLeft = targetLeft;
-      renderButtons(clamped);
       return;
     }
 
@@ -113,7 +113,6 @@ export function initProjectsCarousel() {
       animRafId = 0;
       track.scrollLeft = currentTarget;
       delete track.dataset.sliding;
-      renderButtons(clamped);
     };
 
     animRafId = window.requestAnimationFrame(step);

@@ -41,6 +41,11 @@ export function initPhotographyGallery() {
   const titleEl = document.getElementById("photo-dialog-title");
   const counterEl = dialog.querySelector<HTMLElement>("[data-photo-counter]");
   const statusEl = dialog.querySelector<HTMLElement>("[data-photo-status]");
+  const scrimEl = dialog.querySelector<HTMLElement>("[data-photo-scrim]");
+  const stageEl = dialog.querySelector<HTMLElement>("[data-photo-stage]");
+  const chromeEls = Array.from(
+    dialog.querySelectorAll<HTMLElement>("[data-photo-chrome]"),
+  );
   const mediaEl = dialog.querySelector<HTMLElement>("[data-photo-media]");
   const thumbsEl = dialog.querySelector<HTMLElement>("[data-photo-thumbs]");
   const prevBtn = dialog.querySelector<HTMLButtonElement>("[data-photo-prev]");
@@ -125,6 +130,7 @@ export function initPhotographyGallery() {
       const img = new Image();
       img.className = "photo-stage-img";
       img.alt = alt;
+      img.draggable = false;
       if (width) img.width = width;
       if (height) img.height = height;
       img.decoding = "async";
@@ -235,6 +241,7 @@ export function initPhotographyGallery() {
       frame.className = "photo-frame";
       const displayImg = loadedImg.cloneNode(false) as HTMLImageElement;
       displayImg.alt = photo.alt;
+      displayImg.draggable = false;
       frame.appendChild(displayImg);
       const watermark = buildWatermark(photo);
       if (watermark) frame.appendChild(watermark);
@@ -491,32 +498,240 @@ export function initPhotographyGallery() {
   }
 
   let isClosing = false;
+  let swipeSettleTimer = 0;
+  let suppressBackdropClick = false;
+  let activePointerId: number | null = null;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartTime = 0;
+  let dragLastY = 0;
+  let dragLastDy = 0;
+  let dragOffsetY = 0;
+  let dragLock: "vertical" | "horizontal" | null = null;
 
-  const closeDialog = () => {
-    if (!dialog.open || isClosing) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      dialog.close();
-      return;
+  const SWIPE_DEADZONE_PX = 8;
+  const SWIPE_DISMISS_THRESHOLD_PX = 110;
+  const SWIPE_VELOCITY_THRESHOLD = 0.11;
+
+  const resetSwipeStyles = () => {
+    if (swipeSettleTimer) {
+      window.clearTimeout(swipeSettleTimer);
+      swipeSettleTimer = 0;
     }
+    delete dialog.dataset.swipeSettling;
+    delete dialog.dataset.swipeDismissing;
+    if (stageEl) {
+      stageEl.style.transform = "";
+      stageEl.style.opacity = "";
+    }
+    if (scrimEl) {
+      scrimEl.style.opacity = "";
+    }
+    for (const el of chromeEls) {
+      el.style.opacity = "";
+    }
+  };
+
+  const dismissFromSwipe = (currentOffsetY: number) => {
+    if (!dialog.open || isClosing) return;
+    cancelSlideAnimation();
     isClosing = true;
-    dialog.dataset.closing = "true";
+    delete dialog.dataset.swipeSettling;
+    dialog.dataset.swipeDismissing = "true";
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    let fallbackTimer = 0;
+
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === scrimEl && event.propertyName === "opacity") {
+        finish();
+      }
+    };
 
     const finish = () => {
       if (!isClosing) return;
       isClosing = false;
+      scrimEl?.removeEventListener("transitionend", onTransitionEnd);
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
+      if (dialog.open) dialog.close();
+      resetSwipeStyles();
+    };
+
+    scrimEl?.addEventListener("transitionend", onTransitionEnd);
+    fallbackTimer = window.setTimeout(finish, reducedMotion ? 190 : 260);
+
+    requestAnimationFrame(() => {
+      if (stageEl) {
+        if (!reducedMotion) {
+          const exitY = Math.max(
+            currentOffsetY + 120,
+            window.innerHeight * 0.35,
+          );
+          stageEl.style.transform = `translate3d(0, ${exitY}px, 0) scale(0.9)`;
+        }
+        stageEl.style.opacity = "0";
+      }
+      if (scrimEl) scrimEl.style.opacity = "0";
+      for (const el of chromeEls) el.style.opacity = "0";
+    });
+  };
+
+  const settleSwipeBack = () => {
+    dialog.dataset.swipeSettling = "true";
+    requestAnimationFrame(() => {
+      if (stageEl) {
+        stageEl.style.transform = "translate3d(0, 0, 0) scale(1)";
+        stageEl.style.opacity = "";
+      }
+      if (scrimEl) scrimEl.style.opacity = "1";
+      for (const el of chromeEls) el.style.opacity = "";
+    });
+    swipeSettleTimer = window.setTimeout(() => {
+      swipeSettleTimer = 0;
+      resetSwipeStyles();
+    }, 320);
+  };
+
+  stageEl?.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    if (!dialog.open || isClosing || activePointerId !== null) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button")) return;
+
+    if (swipeSettleTimer) {
+      window.clearTimeout(swipeSettleTimer);
+      swipeSettleTimer = 0;
+      delete dialog.dataset.swipeSettling;
+    }
+
+    activePointerId = event.pointerId;
+    dragStartX = event.clientX;
+    dragStartY = event.clientY;
+    dragLastY = event.clientY;
+    dragLastDy = 0;
+    dragStartTime = performance.now();
+    dragOffsetY = 0;
+    dragLock = null;
+  });
+
+  stageEl?.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== activePointerId || !stageEl) return;
+
+    const dx = event.clientX - dragStartX;
+    const dy = event.clientY - dragStartY;
+
+    if (dragLock === null) {
+      if (Math.hypot(dx, dy) < SWIPE_DEADZONE_PX) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.25) {
+        dragLock = "vertical";
+        cancelSlideAnimation();
+        delete dialog.dataset.swipeSettling;
+        try {
+          stageEl.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore if pointer capture is unavailable
+        }
+      } else {
+        dragLock = "horizontal";
+        return;
+      }
+    }
+
+    if (dragLock !== "vertical") return;
+
+    dragLastDy = event.clientY - dragLastY;
+    dragLastY = event.clientY;
+
+    dragOffsetY = dy >= 0 ? dy : dy / (1 + Math.abs(dy) / 80);
+    const progress = Math.min(1, Math.max(0, dragOffsetY) / 260);
+    const scale = 1 - progress * 0.08;
+
+    stageEl.style.transform = `translate3d(0, ${dragOffsetY}px, 0) scale(${scale})`;
+    if (scrimEl) {
+      scrimEl.style.opacity = String(Math.max(0.15, 1 - progress * 0.85));
+    }
+    const chromeOpacity = String(Math.max(0, 1 - progress * 1.6));
+    for (const el of chromeEls) {
+      el.style.opacity = chromeOpacity;
+    }
+  });
+
+  const finishPointerDrag = (event: PointerEvent) => {
+    if (event.pointerId !== activePointerId || !stageEl) return;
+    const wasVertical = dragLock === "vertical";
+    const offsetY = dragOffsetY;
+    const elapsed = Math.max(1, performance.now() - dragStartTime);
+    const velocity = offsetY / elapsed;
+    const movingDown = dragLastDy >= 0;
+
+    if (stageEl.hasPointerCapture(event.pointerId)) {
+      stageEl.releasePointerCapture(event.pointerId);
+    }
+
+    activePointerId = null;
+    dragLock = null;
+    dragOffsetY = 0;
+
+    if (!wasVertical) return;
+
+    suppressBackdropClick = true;
+    window.setTimeout(() => {
+      suppressBackdropClick = false;
+    }, 0);
+
+    const shouldDismiss =
+      event.type !== "pointercancel" &&
+      offsetY > 0 &&
+      (offsetY >= SWIPE_DISMISS_THRESHOLD_PX ||
+        (offsetY > 24 && movingDown && velocity > SWIPE_VELOCITY_THRESHOLD));
+
+    if (shouldDismiss) {
+      dismissFromSwipe(offsetY);
+    } else {
+      settleSwipeBack();
+    }
+  };
+
+  stageEl?.addEventListener("pointerup", finishPointerDrag);
+  stageEl?.addEventListener("pointercancel", finishPointerDrag);
+
+  const closeDialog = () => {
+    if (!dialog.open || isClosing) return;
+    cancelSlideAnimation();
+    resetSwipeStyles();
+    isClosing = true;
+    dialog.dataset.closing = "true";
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    let fallbackTimer = 0;
+
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === dialog && event.propertyName === "opacity") {
+        finish();
+      }
+    };
+
+    const finish = () => {
+      if (!isClosing) return;
+      isClosing = false;
+      dialog.removeEventListener("transitionend", onTransitionEnd);
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
       if (dialog.open) dialog.close();
       delete dialog.dataset.closing;
     };
 
-    dialog.addEventListener(
-      "transitionend",
-      (event) => {
-        if (event.target === dialog && event.propertyName === "opacity")
-          finish();
-      },
-      { once: true },
-    );
-    window.setTimeout(finish, 360);
+    dialog.addEventListener("transitionend", onTransitionEnd);
+    fallbackTimer = window.setTimeout(finish, reducedMotion ? 190 : 280);
   };
 
   prevBtn?.addEventListener("click", () => scrollToPhoto(activeIndex - 1));
@@ -551,6 +766,10 @@ export function initPhotographyGallery() {
     "touchmove",
     (event) => {
       if (event.touches.length > 1) return;
+      if (dragLock === "vertical") {
+        event.preventDefault();
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (
         target?.closest("[data-photo-thumbs]") ||
@@ -565,6 +784,7 @@ export function initPhotographyGallery() {
   );
 
   dialog.addEventListener("click", (event) => {
+    if (suppressBackdropClick) return;
     const target = event.target as HTMLElement | null;
     if (target === dialog || target?.hasAttribute("data-photo-backdrop")) {
       closeDialog();
@@ -611,6 +831,11 @@ export function initPhotographyGallery() {
   });
 
   dialog.addEventListener("close", () => {
+    cancelSlideAnimation();
+    activePointerId = null;
+    dragLock = null;
+    dragOffsetY = 0;
+    resetSwipeStyles();
     if (document.documentElement.dataset.input === "pointer") {
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();

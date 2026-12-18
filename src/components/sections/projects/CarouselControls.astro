@@ -16,7 +16,7 @@ const { projects } = Astro.props;
   aria-label="Project carousel controls"
 >
   <IconButton
-    class="projects-btn rounded-pill text-ink transition-[color,opacity] duration-120 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:not-disabled:text-accent-deep disabled:cursor-default disabled:opacity-30 motion-reduce:transition-none"
+    class="projects-btn rounded-pill text-ink transition-[color,opacity,transform] duration-140 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:not-disabled:text-accent-deep disabled:cursor-default disabled:opacity-30 motion-reduce:transition-[color,opacity]"
     data-projects-prev
     aria-label="Previous project"
     disabled
@@ -32,7 +32,7 @@ const { projects } = Astro.props;
     {projects.map((project, index) => (
       <button
         type="button"
-        class="projects-dot relative h-11 w-9 cursor-pointer rounded-pill border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        class="projects-dot relative h-11 w-9 cursor-pointer rounded-pill border-0 bg-transparent p-0 transition-transform duration-140 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
         data-projects-jump={index}
         aria-label={`Show ${project.title}`}
         aria-current={index === 0 ? "true" : undefined}
@@ -41,7 +41,7 @@ const { projects } = Astro.props;
   </div>
 
   <IconButton
-    class="projects-btn rounded-pill text-ink transition-[color,opacity] duration-120 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:not-disabled:text-accent-deep disabled:cursor-default disabled:opacity-30 motion-reduce:transition-none"
+    class="projects-btn rounded-pill text-ink transition-[color,opacity,transform] duration-140 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:not-disabled:text-accent-deep disabled:cursor-default disabled:opacity-30 motion-reduce:transition-[color,opacity]"
     data-projects-next
     aria-label="Next project"
   >
@@ -68,8 +68,16 @@ const { projects } = Astro.props;
     }
   }
 
+  .projects-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
   .projects-btn:active:not(:disabled) :global(svg) {
     transform: none;
+  }
+
+  .projects-dot:active {
+    transform: scale(0.92);
   }
 
   .projects-dot::before {
@@ -99,11 +107,16 @@ const { projects } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .projects-btn :global(svg),
-    .projects-dot::before {
+    .projects-btn :global(svg) {
       transition: none;
     }
 
+    .projects-dot::before {
+      transition: background-color 140ms ease;
+    }
+
+    .projects-btn:active:not(:disabled),
+    .projects-dot:active,
     .projects-btn[data-projects-prev]:hover:not(:disabled) :global(svg),
     .projects-btn[data-projects-next]:hover:not(:disabled) :global(svg) {
       transform: none;
