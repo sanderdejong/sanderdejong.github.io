@@ -23,7 +23,7 @@ const metaAttr = { [dataMetaAttr]: "" };
 
 <div
   class:list={[
-    "chart-tooltip pointer-events-none absolute z-4 min-w-[148px] rounded-pill border border-nav-border bg-nav-bg px-2.5 py-[7px] opacity-0 shadow-nav backdrop-blur-[10px] backdrop-saturate-[1.2] transition-[opacity,left,top] duration-150 ease-out motion-reduce:transition-none",
+    "chart-tooltip pointer-events-none absolute top-0 left-0 z-4 min-w-[148px] rounded-pill border border-nav-border bg-nav-bg px-2.5 py-[7px] opacity-0 shadow-nav backdrop-blur-[10px] backdrop-saturate-[1.2]",
     className,
   ]}
   role="status"
@@ -45,3 +45,33 @@ const metaAttr = { [dataMetaAttr]: "" };
     {...metaAttr}
   />
 </div>
+
+<style>
+  .chart-tooltip {
+    transform-origin: center bottom;
+    scale: 0.96;
+    transition:
+      opacity 150ms var(--ease-out),
+      scale 150ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
+
+  .chart-tooltip[data-snap="true"] {
+    transition:
+      opacity 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
+  }
+
+  .chart-tooltip.is-visible {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart-tooltip,
+    .chart-tooltip[data-snap="true"] {
+      scale: 1;
+      transition: opacity 120ms ease;
+    }
+  }
+</style>

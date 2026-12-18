@@ -24,14 +24,18 @@ const {
 
 <div class="steps-hero grid grid-cols-[minmax(0,1fr)_auto_var(--rule-hair)_auto] grid-rows-[auto_auto] items-baseline gap-x-6 gap-y-1 max-[28rem]:grid-cols-[auto_var(--rule-hair)_auto] max-[28rem]:grid-rows-[auto_auto_auto_auto] max-[28rem]:justify-start">
   <div class="col-start-1 row-start-1 font-display text-[clamp(2.25rem,2.5vw+1rem,2.95rem)] leading-none font-(--display-weight) tracking-(--tracking-display) text-ink tabular-nums max-[28rem]:col-span-full">
-    {kpi}
+    <span class="inline-block" data-count-up>
+      {kpi}
+    </span>
   </div>
   <div class="col-start-1 row-start-2 font-mono text-[length:var(--text-xs)] leading-[1.25] text-muted max-[28rem]:col-span-full max-[28rem]:mb-3">
     {kpiLabel}
   </div>
 
   <div class="col-start-2 row-start-1 m-0 font-display text-[clamp(1.25rem,1vw+0.85rem,1.5rem)] leading-[1.05] font-(--display-weight) tracking-(--tracking-display) whitespace-nowrap text-ink tabular-nums max-[28rem]:col-start-1 max-[28rem]:row-start-3">
-    {metric1Value}
+    <span class="inline-block" data-count-up>
+      {metric1Value}
+    </span>
   </div>
   <div class="col-start-2 row-start-2 font-mono text-[length:var(--text-xs)] leading-[1.25] whitespace-nowrap text-muted max-[28rem]:col-start-1 max-[28rem]:row-start-4">
     {metric1Label}
@@ -50,7 +54,9 @@ const {
         class="mr-1 inline-block h-[0.72em] w-[0.62em] align-[-0.02em] text-accent"
       />
     )}
-    {metric2Value}
+    <span class="inline-block" data-count-up>
+      {metric2Value}
+    </span>
   </div>
   <div class="col-start-4 row-start-2 font-mono text-[length:var(--text-xs)] leading-[1.25] whitespace-nowrap text-muted max-[28rem]:col-start-3 max-[28rem]:row-start-4">
     {metric2Label}
@@ -62,5 +68,22 @@ const {
     height: calc(
       clamp(1.25rem, 1vw + 0.85rem, 1.5rem) + var(--space-2xs) + var(--text-xs)
     );
+  }
+
+  [data-count-up][data-count-state="pending"] {
+    opacity: 0.2;
+  }
+
+  [data-count-up][data-count-state="active"] {
+    opacity: 1;
+    transition: opacity 420ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-count-up][data-count-state="pending"],
+    [data-count-up][data-count-state="active"] {
+      opacity: 1;
+      transition: none;
+    }
   }
 </style>
