@@ -74,6 +74,7 @@ export function initDotLens() {
     dot: "",
     accent: "",
   };
+  let coverGradient: CanvasGradient | null = null;
 
   const syncPalette = () => {
     const paper = resolveColor("var(--color-paper)");
@@ -85,6 +86,20 @@ export function initDotLens() {
         "color-mix(in oklab, var(--color-accent) 44%, transparent)",
       ),
     };
+    if (ctx) {
+      const gradient = ctx.createRadialGradient(
+        HALF,
+        HALF,
+        0,
+        HALF,
+        HALF,
+        RADIUS,
+      );
+      gradient.addColorStop(0, palette.paper);
+      gradient.addColorStop(0.76, palette.paper);
+      gradient.addColorStop(1, palette.paperClear);
+      coverGradient = gradient;
+    }
   };
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -101,8 +116,17 @@ export function initDotLens() {
   syncPalette();
   resizeCanvas();
 
-  let clientX = -999;
-  let clientY = -999;
+  const STIFFNESS = 240;
+  const DAMPING = 26;
+
+  let targetClientX = -999;
+  let targetClientY = -999;
+  let springClientX = -999;
+  let springClientY = -999;
+  let vx = 0;
+  let vy = 0;
+  let lastTime = 0;
+  let initialized = false;
   let pointerActive = false;
   let visible = false;
   let frame = 0;
@@ -115,14 +139,45 @@ export function initDotLens() {
     return vert <= 0 ? 0 : horiz * vert;
   };
 
-  const render = () => {
+  const render = (now: number) => {
     frame = 0;
     if (!ctx) return;
 
-    const pageX = clientX + window.scrollX;
-    const pageY = clientY + window.scrollY;
+    if (!pointerActive) {
+      if (visible) {
+        visible = false;
+        canvas.classList.remove("is-active");
+      }
+      return;
+    }
+
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0;
+    lastTime = now;
+
+    if (dt > 0) {
+      const ax = (targetClientX - springClientX) * STIFFNESS - vx * DAMPING;
+      const ay = (targetClientY - springClientY) * STIFFNESS - vy * DAMPING;
+      vx += ax * dt;
+      vy += ay * dt;
+      springClientX += vx * dt;
+      springClientY += vy * dt;
+    }
+
+    const settled =
+      Math.hypot(targetClientX - springClientX, targetClientY - springClientY) <
+        0.15 && Math.hypot(vx, vy) < 0.5;
+
+    if (settled) {
+      springClientX = targetClientX;
+      springClientY = targetClientY;
+      vx = 0;
+      vy = 0;
+      lastTime = 0;
+    }
+
+    const pageX = springClientX + window.scrollX;
+    const pageY = springClientY + window.scrollY;
     const inRange =
-      pointerActive &&
       pageY >= -RADIUS &&
       pageY <= bodyHeight + RADIUS &&
       pageX >= -RADIUS &&
@@ -133,6 +188,7 @@ export function initDotLens() {
         visible = false;
         canvas.classList.remove("is-active");
       }
+      if (!settled) scheduleRender();
       return;
     }
 
@@ -149,12 +205,10 @@ export function initDotLens() {
     ctx.clearRect(0, 0, SIZE, SIZE);
 
     // Softly cover the static base dots inside the lens so distorted dots never double up.
-    const cover = ctx.createRadialGradient(HALF, HALF, 0, HALF, HALF, RADIUS);
-    cover.addColorStop(0, palette.paper);
-    cover.addColorStop(0.76, palette.paper);
-    cover.addColorStop(1, palette.paperClear);
-    ctx.fillStyle = cover;
-    ctx.fillRect(0, 0, SIZE, SIZE);
+    if (coverGradient) {
+      ctx.fillStyle = coverGradient;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+    }
 
     // Grid origin matches CSS `background-position: 50% 0` (20px tiles with dot center at +10px).
     const gridOriginX = pageWidth / 2;
@@ -202,6 +256,8 @@ export function initDotLens() {
       }
     }
     ctx.globalAlpha = 1;
+
+    if (!settled) scheduleRender();
   };
 
   const scheduleRender = () => {
@@ -212,8 +268,15 @@ export function initDotLens() {
     "pointermove",
     (e) => {
       if (e.pointerType !== "mouse") return;
-      clientX = e.clientX;
-      clientY = e.clientY;
+      targetClientX = e.clientX;
+      targetClientY = e.clientY;
+      if (!initialized) {
+        springClientX = e.clientX;
+        springClientY = e.clientY;
+        vx = 0;
+        vy = 0;
+        initialized = true;
+      }
       pointerActive = true;
       scheduleRender();
     },
@@ -230,7 +293,15 @@ export function initDotLens() {
 
   document.documentElement.addEventListener("pointerleave", () => {
     pointerActive = false;
+    initialized = false;
     visible = false;
+    vx = 0;
+    vy = 0;
+    lastTime = 0;
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
     canvas.classList.remove("is-active");
   });
 

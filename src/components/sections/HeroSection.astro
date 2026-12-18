@@ -26,4 +26,59 @@ import Section from "../ui/Section.astro";
     font-size: min(clamp(2.75rem, 5vw + 0.85rem, 4.85rem), 12.2cqi);
     line-height: 1.02;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    hgroup h1.hero-title {
+      animation: hero-rise 580ms cubic-bezier(0.22, 0.82, 0.26, 1) 0ms both;
+    }
+
+    hgroup .standfirst {
+      animation: hero-rise-subtle 560ms cubic-bezier(0.22, 0.82, 0.26, 1) 90ms
+        both;
+    }
+
+    hgroup + p {
+      animation: hero-rise-subtle 560ms cubic-bezier(0.22, 0.82, 0.26, 1) 165ms
+        both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    hgroup h1.hero-title,
+    hgroup .standfirst,
+    hgroup + p {
+      animation: hero-fade 220ms ease both;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-rise-subtle {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 </style>
