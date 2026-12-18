@@ -125,9 +125,7 @@ const tabId = `contact-${channel.id}-tab`;
 
   :global(.contact-brand) {
     color: var(--brand-icon);
-    transition:
-      color var(--dur-short) var(--ease-out),
-      transform var(--dur-short) var(--ease-out);
+    transition: color var(--dur-short) var(--ease-out);
   }
 
   :global(.contact-icon) {
@@ -140,12 +138,10 @@ const tabId = `contact-${channel.id}-tab`;
       color: var(--color-ink);
       border-color: var(--brand-border);
       box-shadow: var(--shadow-card-hover);
-      transform: translateY(-2px);
     }
 
     a.contact-card:hover :global(.contact-brand) {
       color: var(--brand-icon-hover, var(--brand-icon));
-      transform: scale(1.06);
     }
 
     a.contact-card:hover :global(.contact-icon) {
@@ -167,9 +163,7 @@ const tabId = `contact-${channel.id}-tab`;
         color 140ms ease;
     }
 
-    a.contact-card:hover,
-    a.contact-card:active,
-    a.contact-card:hover :global(.contact-brand) {
+    a.contact-card:active {
       transform: none;
     }
   }

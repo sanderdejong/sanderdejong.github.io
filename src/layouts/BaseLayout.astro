@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import DotLensCanvas from "../components/layout/DotLensCanvas.astro";
 import Navbar from "../components/layout/nav/Navbar.astro";
 import ProfilePortrait from "../components/layout/ProfilePortrait.astro";
 import SeoHead from "../components/layout/SeoHead.astro";
@@ -60,7 +59,11 @@ const {
       </div>
     </main>
     <SiteFooter author={pageAuthor} />
-    <DotLensCanvas />
+    <script>
+      import { initInputTracking } from "../scripts/inputTracking";
+
+      initInputTracking();
+    </script>
 
     {import.meta.env.PROD && (
       <script

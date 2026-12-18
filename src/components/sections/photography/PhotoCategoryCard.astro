@@ -81,10 +81,6 @@ const countLabel =
       transform var(--dur-short) var(--ease-out);
   }
 
-  :global(.photo-cover-img) {
-    transition: transform 280ms var(--ease-out);
-  }
-
   .photo-cover-frame::after {
     content: "";
     position: absolute;
@@ -111,11 +107,6 @@ const countLabel =
     .photo-category-card:hover {
       border-color: var(--color-hover-border);
       box-shadow: var(--shadow-card-hover);
-      transform: translateY(-3px);
-    }
-
-    .photo-category-card:hover :global(.photo-cover-img) {
-      transform: scale(1.03);
     }
 
     .photo-category-card:hover .photo-card-title {
@@ -145,14 +136,11 @@ const countLabel =
         text-decoration-color 120ms ease;
     }
 
-    :global(.photo-cover-img),
     :global(.photo-card-arrow) {
       transition: none;
     }
 
-    .photo-category-card:hover,
     .photo-category-card:active,
-    .photo-category-card:hover :global(.photo-cover-img),
     .photo-category-card:hover :global(.photo-card-arrow) {
       transform: none;
     }
