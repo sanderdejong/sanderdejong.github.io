@@ -30,16 +30,16 @@ const tabId = `contact-${channel.id}-tab`;
       <Icon
         name={channel.icon}
         size={28}
-        class="contact-brand col-start-1 row-span-2 h-[1.65rem] w-[1.65rem] self-center"
+        class="contact-brand col-start-1 row-start-1 row-span-2 h-[1.65rem] w-[1.65rem] self-center"
       />
       <span
-        class="col-start-2 font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) text-ink @max-[28rem]:text-[length:var(--text-lg)]"
+        class="col-start-2 row-start-1 font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) text-ink @max-[28rem]:text-[length:var(--text-lg)]"
         id={titleId}
       >
         {channel.name}
       </span>
       <span
-        class="col-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
+        class="col-start-2 row-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
         id={descId}
       >
         {channel.description}
@@ -53,7 +53,10 @@ const tabId = `contact-${channel.id}-tab`;
       <Icon
         name={channel.external ? "external-link" : "arrow-right"}
         size={24}
-        class="contact-icon col-start-3 row-span-2 h-5 w-5 self-center text-muted"
+        class:list={[
+          "contact-icon col-start-3 row-start-1 row-span-2 self-center text-muted",
+          channel.external ? "h-5 w-5" : "h-[1.35rem] w-[1.35rem]",
+        ]}
       />
     </Card>
   ) : (
@@ -66,16 +69,16 @@ const tabId = `contact-${channel.id}-tab`;
       <Icon
         name={channel.icon}
         size={28}
-        class="contact-brand col-start-1 row-span-2 h-[1.65rem] w-[1.65rem] self-center opacity-72"
+        class="contact-brand col-start-1 row-start-1 row-span-2 h-[1.65rem] w-[1.65rem] self-center opacity-72"
       />
       <span
-        class="col-start-2 font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) text-ink @max-[28rem]:text-[length:var(--text-lg)]"
+        class="col-start-2 row-start-1 font-display text-[length:var(--text-xl)] leading-[1.15] font-(--display-weight) text-ink @max-[28rem]:text-[length:var(--text-lg)]"
         id={titleId}
       >
         {channel.name}
       </span>
       <span
-        class="col-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
+        class="col-start-2 row-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
         id={descId}
       >
         {channel.description}
@@ -128,9 +131,7 @@ const tabId = `contact-${channel.id}-tab`;
   }
 
   :global(.contact-icon) {
-    transition:
-      color var(--dur-short) var(--ease-out),
-      transform var(--dur-short) var(--ease-out);
+    transition: color var(--dur-short) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -142,10 +143,6 @@ const tabId = `contact-${channel.id}-tab`;
       transform: translateY(-2px);
     }
 
-    a.contact-card:active {
-      transform: translateY(0);
-    }
-
     a.contact-card:hover :global(.contact-brand) {
       color: var(--brand-icon-hover, var(--brand-icon));
       transform: scale(1.06);
@@ -153,21 +150,26 @@ const tabId = `contact-${channel.id}-tab`;
 
     a.contact-card:hover :global(.contact-icon) {
       color: var(--brand-icon-hover, var(--brand-icon));
-      transform: translateX(3px);
     }
+  }
+
+  a.contact-card:active {
+    transform: scale(0.985);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .contact-card,
     :global(.contact-brand),
     :global(.contact-icon) {
-      transition: none;
+      transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
     }
 
     a.contact-card:hover,
     a.contact-card:active,
-    a.contact-card:hover :global(.contact-brand),
-    a.contact-card:hover :global(.contact-icon) {
+    a.contact-card:hover :global(.contact-brand) {
       transform: none;
     }
   }
