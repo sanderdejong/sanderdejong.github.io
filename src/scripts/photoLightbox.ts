@@ -117,6 +117,8 @@ export function initPhotographyGallery() {
     return watermark;
   };
 
+  const settledPhotos = new Set<string>();
+
   const preloadPhoto = (
     src: string,
     alt: string,
@@ -136,7 +138,10 @@ export function initPhotographyGallery() {
       img.decoding = "async";
       img.src = src;
 
-      const finish = () => resolve(img);
+      const finish = () => {
+        settledPhotos.add(src);
+        resolve(img);
+      };
       if (img.complete && img.naturalWidth > 0) {
         finish();
       } else if (typeof img.decode === "function") {
@@ -231,6 +236,7 @@ export function initPhotographyGallery() {
     photo: SerializedPhoto,
   ): Promise<HTMLElement> => {
     if (photo.src) {
+      const wasReady = settledPhotos.has(photo.src);
       const loadedImg = await preloadPhoto(
         photo.src,
         photo.alt,
@@ -239,6 +245,8 @@ export function initPhotographyGallery() {
       );
       const frame = document.createElement("div");
       frame.className = "photo-frame";
+      // Only bridge photos that arrive late; cached ones appear instantly.
+      if (!wasReady) frame.dataset.lateLoad = "";
       const displayImg = loadedImg.cloneNode(false) as HTMLImageElement;
       displayImg.alt = photo.alt;
       displayImg.draggable = false;

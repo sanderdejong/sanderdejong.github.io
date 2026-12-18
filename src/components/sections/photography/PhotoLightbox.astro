@@ -231,6 +231,16 @@ import IconButton from "../../ui/IconButton.astro";
     overflow: hidden;
   }
 
+  .photo-stage-media :global(.photo-frame[data-late-load]) {
+    animation: photo-late-fade 200ms var(--ease-out) both;
+  }
+
+  @keyframes photo-late-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
   .photo-stage-media :global(.photo-stage-img) {
     display: block;
     max-width: 100%;

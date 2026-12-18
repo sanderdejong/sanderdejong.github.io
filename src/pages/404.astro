@@ -23,3 +23,48 @@ Astro.response.status = 404;
     </p>
   </Section>
 </BaseLayout>
+
+<style>
+  /* Mirrors the home hero entrance (HeroSection.astro). */
+  @media (prefers-reduced-motion: no-preference) {
+    hgroup h1 {
+      animation: notfound-rise 580ms var(--ease-entrance) both;
+    }
+
+    hgroup .standfirst {
+      animation: notfound-rise-subtle 560ms var(--ease-entrance) 90ms both;
+    }
+
+    hgroup + p {
+      animation: notfound-rise-subtle 560ms var(--ease-entrance) 165ms both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    hgroup h1,
+    hgroup .standfirst,
+    hgroup + p {
+      animation: notfound-fade 220ms ease both;
+    }
+  }
+
+  @keyframes notfound-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes notfound-rise-subtle {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes notfound-fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
