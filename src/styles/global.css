@@ -77,6 +77,8 @@
     scrollbar-color: var(--color-muted) var(--color-paper);
     scrollbar-gutter: stable;
     scroll-padding-top: var(--space-lg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -103,7 +105,6 @@
     font-family: var(--font-body);
     font-size: var(--text-md);
     line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
     caret-color: var(--color-accent);
   }
 
@@ -197,7 +198,6 @@
     color: var(--color-ink);
     font-family: var(--font-display);
     font-weight: var(--display-weight, 700);
-    font-synthesis: none;
     letter-spacing: var(--tracking-display);
     line-height: 1.05;
     overflow-wrap: break-word;
@@ -213,6 +213,7 @@
   h2 {
     max-width: 30ch;
     font-size: var(--text-section);
+    line-height: 1.2;
   }
 
   h3 {
