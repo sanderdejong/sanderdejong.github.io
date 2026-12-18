@@ -11,6 +11,12 @@ const { channel } = Astro.props;
 const titleId = `contact-${channel.id}`;
 const descId = `contact-${channel.id}-use`;
 const tabId = `contact-${channel.id}-tab`;
+const isEmail = /^[^\s@]+@[^\s@]+$/.test(channel.description);
+// Break opportunities after "@" and before dots so long addresses wrap cleanly.
+const emailHtml = channel.description
+  .replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+  .replace("@", "@<wbr>")
+  .replace(/\./g, "<wbr>.");
 ---
 
 <li>
@@ -42,7 +48,7 @@ const tabId = `contact-${channel.id}-tab`;
         class="col-start-2 row-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
         id={descId}
       >
-        {channel.description}
+        {isEmail ? <Fragment set:html={emailHtml} /> : channel.description}
       </span>
       {channel.external && (
         <span class="visually-hidden" id={tabId}>
@@ -81,7 +87,7 @@ const tabId = `contact-${channel.id}-tab`;
         class="col-start-2 row-start-2 text-[length:var(--text-md)] leading-[1.4] wrap-anywhere text-muted @max-[28rem]:text-[length:var(--text-sm)]"
         id={descId}
       >
-        {channel.description}
+        {isEmail ? <Fragment set:html={emailHtml} /> : channel.description}
       </span>
     </Card>
   )}

@@ -1,5 +1,6 @@
 ---
-import { navItems } from "../../../data/navigation";
+import { getDataMode, getEmptySectionIds } from "../../../data/devFixtures";
+import { navItems as allNavItems } from "../../../data/navigation";
 
 interface Props {
   variant: "top" | "dock" | "drawer";
@@ -21,6 +22,10 @@ const linkClasses = {
   drawer:
     "nav-link nav-drawer-link flex min-h-11 items-center rounded-pill px-3 py-2 text-[length:var(--text-sm)] font-medium text-nav-muted no-underline transition-[color,background-color,transform] duration-140 ease-out motion-reduce:transition-colors",
 }[variant];
+const emptySections = getEmptySectionIds(getDataMode(Astro.url));
+const navItems = allNavItems.filter(
+  (item) => !emptySections.has(item.hash.slice(1)),
+);
 ---
 
 <ul class={listClasses} data-nav-pill-list={hasSlidingPill ? "" : undefined}>

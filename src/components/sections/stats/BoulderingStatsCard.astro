@@ -1,9 +1,11 @@
 ---
-import { boulderStat } from "../../../data/stats";
+import { getBoulderStat, getDataMode } from "../../../data/devFixtures";
 import Card from "../../ui/Card.astro";
 import ChartTooltip from "../../ui/ChartTooltip.astro";
 import StatCardHeader from "./StatCardHeader.astro";
 import StatHeroMetrics from "./StatHeroMetrics.astro";
+
+const boulderStat = getBoulderStat(getDataMode(Astro.url));
 
 const MAX_PYRAMID_ROWS = 7;
 const totalTops = boulderStat.grades.reduce((sum, g) => sum + g.tops, 0);
@@ -11,6 +13,8 @@ const totalFlashes = boulderStat.grades.reduce((sum, g) => sum + g.flashes, 0);
 const gradesDescending = [...boulderStat.grades]
   .reverse()
   .slice(0, MAX_PYRAMID_ROWS);
+const hasData = totalTops > 0;
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const maxTops = Math.max(...gradesDescending.map((g) => g.tops), 1);
 ---
 
@@ -28,10 +32,10 @@ const maxTops = Math.max(...gradesDescending.map((g) => g.tops), 1);
 
   <StatHeroMetrics
     kpi={boulderStat.sessions}
-    kpiLabel="sessions"
-    metric1Value={totalTops}
-    metric1Label="tops"
-    metric2Value={totalFlashes}
+    kpiLabel={plural(boulderStat.sessions, "session", "sessions")}
+    metric1Value={totalTops.toLocaleString("en-US")}
+    metric1Label={plural(totalTops, "top", "tops")}
+    metric2Value={totalFlashes.toLocaleString("en-US")}
     metric2Label="flashed"
     metric2Flash
   />
@@ -39,76 +43,86 @@ const maxTops = Math.max(...gradesDescending.map((g) => g.tops), 1);
   <div class="grid gap-3 border-t border-rule pt-4">
     <div class="flex items-baseline justify-between font-mono text-[0.75rem] tracking-[0.05em] text-muted uppercase">
       <span>Grade pyramid</span>
-      <span class="inline-flex items-center gap-3" aria-hidden="true">
-        <span class="inline-flex items-center gap-[5px]">
-          <i class="inline-block h-[9px] w-[9px] rounded-[3px] bg-accent" />
-          Flashed
+      {hasData && (
+        <span class="inline-flex items-center gap-3" aria-hidden="true">
+          <span class="inline-flex items-center gap-[5px]">
+            <i class="inline-block h-[9px] w-[9px] rounded-[3px] bg-accent" />
+            Flashed
+          </span>
+          <span class="inline-flex items-center gap-[5px]">
+            <i class="legend-dot--tops inline-block h-[9px] w-[9px] rounded-[3px]" />
+            Tops
+          </span>
         </span>
-        <span class="inline-flex items-center gap-[5px]">
-          <i class="legend-dot--tops inline-block h-[9px] w-[9px] rounded-[3px]" />
-          Tops
-        </span>
-      </span>
+      )}
     </div>
 
-    <div class="pyramid-plot relative pt-0.5" data-pyramid>
-      <div
-        class="grid gap-0.5 font-mono tabular-nums"
-        role="group"
-        aria-label="Inspect bouldering tops and flashes by grade"
-      >
-        {gradesDescending.map((item, idx) => {
-          const topsPct = +((item.tops / maxTops) * 100).toFixed(2);
-          const flashOfTopsPct =
-            item.tops > 0 ? +((item.flashes / item.tops) * 100).toFixed(2) : 0;
-          const rowFlashPct =
-            item.tops > 0 ? Math.round((item.flashes / item.tops) * 100) : 0;
-          const metaText =
-            item.flashes > 0
-              ? `${item.flashes} flashed · ${rowFlashPct}%`
-              : "0 flashed";
-          const topsLabel = `${item.tops} ${item.tops === 1 ? "top" : "tops"}`;
-          return (
-            <button
-              type="button"
-              class="pyramid-row -mx-1.5 grid w-full cursor-pointer appearance-none grid-cols-[2.6rem_minmax(0,1fr)] items-center gap-x-3 rounded-pill border-0 bg-transparent px-1.5 py-[5.5px] text-left transition-[opacity,background-color] duration-150 ease-out focus-visible:outline-[1.5px] focus-visible:outline-offset-1 focus-visible:outline-focus"
-              data-pyramid-row={idx}
-              data-grade={item.grade}
-              data-tops={topsLabel}
-              data-meta={metaText}
-              aria-label={`${item.grade}: ${topsLabel}, ${metaText}`}
-            >
-              <span class="text-[length:var(--text-xs)] tracking-[-0.01em] text-ink-2">
-                {item.grade}
-              </span>
-              <span class="flex min-w-0 items-center" aria-hidden="true">
-                {item.tops > 0 && (
-                  <span
-                    class="pyramid-bar flex h-2.5 overflow-hidden rounded-sm"
-                    style={`width: max(6px, ${topsPct}%)`}
-                  >
-                    {item.flashes > 0 && (
-                      <span
-                        class="pyramid-flash block h-full bg-accent transition-colors duration-150 ease-out"
-                        style={`width: ${flashOfTopsPct}%`}
-                      />
-                    )}
-                  </span>
-                )}
-              </span>
-            </button>
-          );
-        })}
+    {hasData ? (
+      <div class="pyramid-plot relative pt-0.5" data-pyramid>
+        <div
+          class="grid gap-0.5 font-mono tabular-nums"
+          role="group"
+          aria-label="Inspect bouldering tops and flashes by grade"
+        >
+          {gradesDescending.map((item, idx) => {
+            const topsPct = +((item.tops / maxTops) * 100).toFixed(2);
+            const flashOfTopsPct =
+              item.tops > 0
+                ? +((item.flashes / item.tops) * 100).toFixed(2)
+                : 0;
+            const rowFlashPct =
+              item.tops > 0 ? Math.round((item.flashes / item.tops) * 100) : 0;
+            const metaText =
+              item.flashes > 0
+                ? `${item.flashes.toLocaleString("en-US")} flashed · ${rowFlashPct}%`
+                : "0 flashed";
+            const topsLabel = `${item.tops.toLocaleString("en-US")} ${item.tops === 1 ? "top" : "tops"}`;
+            return (
+              <button
+                type="button"
+                class="pyramid-row -mx-1.5 grid w-full cursor-pointer appearance-none grid-cols-[2.6rem_minmax(0,1fr)] items-center gap-x-3 rounded-pill border-0 bg-transparent px-1.5 py-[5.5px] text-left transition-[opacity,background-color] duration-150 ease-out focus-visible:outline-[1.5px] focus-visible:outline-offset-1 focus-visible:outline-focus"
+                data-pyramid-row={idx}
+                data-grade={item.grade}
+                data-tops={topsLabel}
+                data-meta={metaText}
+                aria-label={`${item.grade}: ${topsLabel}, ${metaText}`}
+              >
+                <span class="text-[length:var(--text-xs)] tracking-[-0.01em] text-ink-2">
+                  {item.grade}
+                </span>
+                <span class="flex min-w-0 items-center" aria-hidden="true">
+                  {item.tops > 0 && (
+                    <span
+                      class="pyramid-bar flex h-2.5 overflow-hidden rounded-sm"
+                      style={`width: max(6px, ${topsPct}%)`}
+                    >
+                      {item.flashes > 0 && (
+                        <span
+                          class="pyramid-flash block h-full bg-accent transition-colors duration-150 ease-out"
+                          style={`width: ${flashOfTopsPct}%`}
+                        />
+                      )}
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <ChartTooltip
+          class="pyramid-tooltip"
+          dataRootAttr="data-pyramid-tooltip"
+          dataPrimaryAttr="data-pyramid-grade"
+          dataValueAttr="data-pyramid-tops"
+          dataMetaAttr="data-pyramid-meta"
+        />
       </div>
-
-      <ChartTooltip
-        class="pyramid-tooltip"
-        dataRootAttr="data-pyramid-tooltip"
-        dataPrimaryAttr="data-pyramid-grade"
-        dataValueAttr="data-pyramid-tops"
-        dataMetaAttr="data-pyramid-meta"
-      />
-    </div>
+    ) : (
+      <p class="py-6 text-center text-[length:var(--text-sm)] text-muted">
+        Nothing logged yet this year.
+      </p>
+    )}
   </div>
 </Card>
 

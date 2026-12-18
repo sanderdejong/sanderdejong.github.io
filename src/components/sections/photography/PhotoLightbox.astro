@@ -29,13 +29,13 @@ import IconButton from "../../ui/IconButton.astro";
       class="photo-dialog-chrome grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-4 max-[48rem]:grid-cols-[minmax(0,1fr)_auto] max-[48rem]:gap-2"
       data-photo-chrome
     >
-      <div class="flex min-w-0 items-baseline gap-3 justify-self-start whitespace-nowrap">
+      <div class="flex max-w-full min-w-0 items-baseline gap-3 justify-self-start whitespace-nowrap">
         <h3
           id="photo-dialog-title"
-          class="photo-dialog-title m-0 font-display text-[length:var(--text-xl)] leading-[1.1] font-(--display-weight) text-band-ink"
+          class="photo-dialog-title m-0 min-w-0 truncate font-display text-[length:var(--text-xl)] leading-[1.1] font-(--display-weight) text-band-ink"
         />
         <span
-          class="font-body text-[length:var(--text-sm)] font-medium text-band-muted"
+          class="shrink-0 font-body text-[length:var(--text-sm)] font-medium text-band-muted"
           data-photo-counter
         />
       </div>

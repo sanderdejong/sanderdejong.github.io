@@ -84,9 +84,15 @@ function gradeRank(grade: string): number {
   return Number(match[1]) * 10 + GRADE_STEPS.indexOf(match[2]);
 }
 
-function buildBoulderStat(year: number) {
+type BoulderSession = (typeof boulderingSessions.sessions)[number];
+type WalkActivity = (typeof stravaData.activities)[number];
+
+export function buildBoulderStat(
+  year: number,
+  sessions: readonly BoulderSession[] = boulderingSessions.sessions,
+) {
   const prefix = `${year}-`;
-  const yearSessions = boulderingSessions.sessions.filter((session) =>
+  const yearSessions = sessions.filter((session) =>
     session.date.startsWith(prefix),
   );
   const byGrade = new Map<string, GradeCount>();
@@ -117,10 +123,13 @@ function buildBoulderStat(year: number) {
   };
 }
 
-function buildStepsStat(now: Date) {
+export function buildStepsStat(
+  now: Date,
+  activities: readonly WalkActivity[] = stravaData.activities,
+) {
   const year = now.getFullYear();
   const prefix = `${year}-`;
-  const yearActivities = stravaData.activities.filter((activity) =>
+  const yearActivities = activities.filter((activity) =>
     activity.date.startsWith(prefix),
   );
   const byMonth = new Map<
@@ -175,6 +184,8 @@ function buildStepsStat(now: Date) {
     monthly: monthly satisfies readonly MonthlySteps[],
   };
 }
+
+export type { BoulderSession, WalkActivity };
 
 const now = new Date();
 

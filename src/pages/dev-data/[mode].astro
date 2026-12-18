@@ -1,0 +1,15 @@
+---
+import { DATA_MODES } from "../../data/devFixtures";
+import Home from "../index.astro";
+
+// Dev-only stress-test route for the data toggle; emits no pages in production.
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? DATA_MODES.filter((mode) => mode !== "demo").map((mode) => ({
+        params: { mode },
+      }))
+    : [];
+}
+---
+
+<Home />

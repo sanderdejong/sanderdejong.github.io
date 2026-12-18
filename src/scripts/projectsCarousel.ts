@@ -53,7 +53,12 @@ export function initProjectsCarousel() {
     });
   };
 
+  const counterEl = document.querySelector<HTMLElement>(
+    "[data-projects-counter]",
+  );
+
   const renderDots = (index: number) => {
+    if (counterEl) counterEl.textContent = `${index + 1} / ${total}`;
     dots.forEach((btn, i) => {
       if (i === index) {
         btn.setAttribute("aria-current", "true");

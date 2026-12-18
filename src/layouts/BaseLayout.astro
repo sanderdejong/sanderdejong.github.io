@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Navbar from "../components/layout/nav/Navbar.astro";
+import DevDataToggle from "../components/layout/DevDataToggle.astro";
 import ProfilePortrait from "../components/layout/ProfilePortrait.astro";
 import SeoHead from "../components/layout/SeoHead.astro";
 import SiteFooter from "../components/layout/SiteFooter.astro";
@@ -59,6 +60,7 @@ const {
       </div>
     </main>
     <SiteFooter author={pageAuthor} />
+    {import.meta.env.DEV && <DevDataToggle />}
     <script>
       import { initInputTracking } from "../scripts/inputTracking";
 

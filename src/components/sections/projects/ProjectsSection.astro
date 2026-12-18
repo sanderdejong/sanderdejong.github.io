@@ -1,40 +1,48 @@
 ---
-import { projects } from "../../../data/projects";
+import { getDataMode, getProjects } from "../../../data/devFixtures";
 import Section from "../../ui/Section.astro";
 import CarouselControls from "./CarouselControls.astro";
 import ProjectCard from "./ProjectCard.astro";
+
+const projects = getProjects(getDataMode(Astro.url));
 ---
 
-<Section id="projects">
-  <h2 id="projects-heading">
-    projects<span class="period">.</span>
-  </h2>
+{projects.length > 0 && (
+  <Section id="projects">
+    <h2 id="projects-heading">
+      projects<span class="period">.</span>
+    </h2>
 
-  <div
-    class="projects-carousel grid w-full gap-6"
-    role="region"
-    aria-roledescription="carousel"
-    aria-label="Projects"
-    data-projects-carousel
-  >
-    <p
-      class="visually-hidden"
-      aria-live="polite"
-      aria-atomic="true"
-      data-projects-status
-    />
     <div
-      class="projects-track -mx-(--track-bleed) -mt-4 -mb-6 grid min-w-0 snap-x snap-mandatory auto-cols-[100%] grid-flow-col overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      data-projects-track
+      class="projects-carousel grid w-full gap-6"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Projects"
+      data-projects-carousel
     >
-      {projects.map((project, index) => (
-        <ProjectCard project={project} index={index} total={projects.length} />
-      ))}
-    </div>
+      <p
+        class="visually-hidden"
+        aria-live="polite"
+        aria-atomic="true"
+        data-projects-status
+      />
+      <div
+        class="projects-track -mx-(--track-bleed) -mt-4 -mb-6 grid min-w-0 snap-x snap-mandatory auto-cols-[100%] grid-flow-col overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-projects-track
+      >
+        {projects.map((project, index) => (
+          <ProjectCard
+            project={project}
+            index={index}
+            total={projects.length}
+          />
+        ))}
+      </div>
 
-    <CarouselControls projects={projects} />
-  </div>
-</Section>
+      <CarouselControls projects={projects} />
+    </div>
+  </Section>
+)}
 
 <script>
   import { initProjectsCarousel } from "../../../scripts/projectsCarousel";

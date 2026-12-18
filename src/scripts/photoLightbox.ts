@@ -364,6 +364,7 @@ export function initPhotographyGallery() {
     lastTrigger = trigger;
     const token = ++openToken;
 
+    titleEl.title = category.title.toLowerCase();
     titleEl.replaceChildren(
       document.createTextNode(category.title.toLowerCase()),
       Object.assign(document.createElement("span"), {

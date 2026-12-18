@@ -1,9 +1,13 @@
 ---
 import { getImage } from "astro:assets";
-import { photoCategories } from "../../../data/photography";
+import { getDataMode, getPhotoCategories } from "../../../data/devFixtures";
 import Section from "../../ui/Section.astro";
 import PhotoCategoryCard from "./PhotoCategoryCard.astro";
 import PhotoLightbox from "./PhotoLightbox.astro";
+
+const photoCategories = getPhotoCategories(getDataMode(Astro.url)).filter(
+  (category) => category.photos.length > 0,
+);
 
 const serializedCategories = await Promise.all(
   photoCategories.map(async (category) => ({
@@ -39,27 +43,29 @@ const serializedCategories = await Promise.all(
 );
 ---
 
-<Section id="photography">
-  <h2 id="photography-heading">
-    photography<span class="period">.</span>
-  </h2>
-  <ul
-    class="m-0 grid w-full list-none grid-cols-3 gap-6 p-0 @max-[52rem]:grid-cols-1"
-    role="list"
-  >
-    {photoCategories.map((category) => (
-      <PhotoCategoryCard category={category} />
-    ))}
-  </ul>
+{photoCategories.length > 0 && (
+  <Section id="photography">
+    <h2 id="photography-heading">
+      photography<span class="period">.</span>
+    </h2>
+    <ul
+      class="m-0 grid w-full list-none grid-cols-3 gap-6 p-0 @max-[52rem]:grid-cols-1"
+      role="list"
+    >
+      {photoCategories.map((category) => (
+        <PhotoCategoryCard category={category} />
+      ))}
+    </ul>
 
-  <PhotoLightbox />
+    <PhotoLightbox />
 
-  <script
-    type="application/json"
-    id="photo-categories-data"
-    set:html={JSON.stringify(serializedCategories)}
-  />
-</Section>
+    <script
+      type="application/json"
+      id="photo-categories-data"
+      set:html={JSON.stringify(serializedCategories)}
+    />
+  </Section>
+)}
 
 <script>
   import { initPhotographyGallery } from "../../../scripts/photoLightbox";
