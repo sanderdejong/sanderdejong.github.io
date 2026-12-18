@@ -36,11 +36,67 @@ export function initNavbar() {
 
   let cachedSections: HTMLElement[] = [];
   let cachedNavLinks: HTMLAnchorElement[] = [];
+  let cachedPillLists: HTMLElement[] = [];
   let cachedNavCurrentEls: HTMLElement[] = [];
   let cachedDock: HTMLElement | null = null;
   let cachedTopNav: HTMLElement | null = null;
   let lastHash: string | null = null;
   let lastDockVisible: boolean | null = null;
+
+  let pillReadyRaf = 0;
+
+  function syncNavPills(instant = false) {
+    if (instant && pillReadyRaf) {
+      cancelAnimationFrame(pillReadyRaf);
+      pillReadyRaf = 0;
+    }
+
+    const pillsToReady: HTMLElement[] = [];
+
+    for (const list of cachedPillLists) {
+      const pill = list.querySelector<HTMLElement>("[data-nav-pill]");
+      if (!pill) continue;
+      if (list.clientWidth === 0 || list.clientHeight === 0) continue;
+
+      const activeLink = list.querySelector<HTMLAnchorElement>(
+        '.nav-link[aria-current="location"]',
+      );
+      if (!activeLink) {
+        delete pill.dataset.visible;
+        continue;
+      }
+
+      if (instant) {
+        delete pill.dataset.ready;
+      }
+
+      const listW = list.scrollWidth;
+      const listH = list.scrollHeight;
+      const left = activeLink.offsetLeft;
+      const top = activeLink.offsetTop;
+      const right = Math.max(0, listW - (left + activeLink.offsetWidth));
+      const bottom = Math.max(0, listH - (top + activeLink.offsetHeight));
+
+      pill.style.width = `${listW}px`;
+      pill.style.height = `${listH}px`;
+      pill.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round var(--radius-pill))`;
+      pill.dataset.visible = "true";
+      list.classList.add("has-sliding-pill");
+
+      if (instant || pill.dataset.ready !== "true") {
+        pillsToReady.push(pill);
+      }
+    }
+
+    if (pillsToReady.length) {
+      pillReadyRaf = requestAnimationFrame(() => {
+        pillReadyRaf = requestAnimationFrame(() => {
+          pillReadyRaf = 0;
+          for (const pill of pillsToReady) pill.dataset.ready = "true";
+        });
+      });
+    }
+  }
 
   function currentHash() {
     const line = window.innerHeight / 3;
@@ -93,6 +149,7 @@ export function initNavbar() {
       for (const el of cachedNavCurrentEls) {
         el.textContent = label;
       }
+      syncNavPills(force);
     }
     if (force) syncDockVisibility();
   }
@@ -158,19 +215,37 @@ export function initNavbar() {
     if (rect) {
       const menuWidth = drawer.getBoundingClientRect().width;
       const maxLeft = Math.max(pad, window.innerWidth - menuWidth - pad);
+      const drawerLeft = isDock
+        ? Math.round(
+            Math.min(
+              maxLeft,
+              Math.max(pad, rect.left + rect.width / 2 - menuWidth / 2),
+            ),
+          )
+        : Math.round(Math.min(maxLeft, Math.max(pad, rect.left)));
+
+      drawer.style.left = `${drawerLeft}px`;
       if (isDock) {
-        const centered = rect.left + rect.width / 2 - menuWidth / 2;
-        drawer.style.left = `${Math.round(Math.min(maxLeft, Math.max(pad, centered)))}px`;
         drawer.style.bottom = `${Math.round(window.innerHeight - rect.top + gap)}px`;
         drawer.style.top = "auto";
       } else {
-        drawer.style.left = `${Math.round(Math.min(maxLeft, Math.max(pad, rect.left)))}px`;
         drawer.style.top = `${Math.round(rect.bottom + gap)}px`;
         drawer.style.bottom = "auto";
       }
+
+      const triggerRect = trigger.getBoundingClientRect();
+      const originX = Math.round(
+        Math.max(
+          12,
+          Math.min(
+            menuWidth - 12,
+            triggerRect.left + triggerRect.width / 2 - drawerLeft,
+          ),
+        ),
+      );
+      drawer.style.setProperty("--origin-x", `${originX}px`);
     }
 
-    void drawer.offsetWidth;
     drawer.dataset.open = "true";
 
     if (document.documentElement.dataset.input !== "pointer") {
@@ -192,19 +267,11 @@ export function initNavbar() {
       lastDrawerTrigger.focus({ preventScroll: true });
     }
 
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduced) {
-      finishCloseDrawer(drawer);
-      return;
-    }
-
     delete drawer.dataset.open;
     drawer.dataset.closing = "true";
     setDrawerExpanded(false);
     window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(() => finishCloseDrawer(drawer), 320);
+    closeTimer = window.setTimeout(() => finishCloseDrawer(drawer), 220);
   }
 
   function setup() {
@@ -217,9 +284,17 @@ export function initNavbar() {
     cachedNavLinks = Array.from(
       document.querySelectorAll<HTMLAnchorElement>(".nav-link"),
     );
+    cachedPillLists = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-nav-pill-list]"),
+    );
     cachedNavCurrentEls = Array.from(
       document.querySelectorAll<HTMLElement>(".js-nav-current"),
     );
+    if ("ResizeObserver" in window && cachedPillLists.length) {
+      const pillObserver = new ResizeObserver(() => syncNavPills(true));
+      for (const list of cachedPillLists) pillObserver.observe(list);
+    }
+    document.fonts?.ready.then(() => syncNavPills(true));
     cachedDock = document.getElementById("nav-dock");
     cachedTopNav = document.querySelector<HTMLElement>(".nav-top");
 

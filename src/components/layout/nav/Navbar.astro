@@ -10,7 +10,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     <div class="site-container flex items-center justify-between gap-4 pt-6 pb-2 max-[40rem]:pt-4 max-[40rem]:pb-1">
       <NavLinks variant="top" />
       <button
-        class="nav-menu-btn nav-top-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-nav-pill py-2 ps-2.5 pe-3 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-active transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
+        class="nav-menu-btn nav-top-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-nav-pill py-2 ps-2.5 pe-3 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-active transition-[color,background-color,transform] duration-140 ease-out focus-visible:outline-offset-2 motion-reduce:transition-colors"
         type="button"
         aria-label="Open navigation menu"
         aria-controls="nav-drawer"
@@ -33,7 +33,7 @@ import ThemeToggle from "./ThemeToggle.astro";
   >
     <NavLinks variant="dock" />
     <button
-      class="nav-menu-btn nav-dock-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-transparent py-2 ps-2.5 pe-3 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-ink transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
+      class="nav-menu-btn nav-dock-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-transparent py-2 ps-2.5 pe-3 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-ink transition-[color,background-color,transform] duration-140 ease-out focus-visible:outline-offset-2 motion-reduce:transition-colors"
       type="button"
       aria-label="Open navigation menu"
       aria-controls="nav-drawer"
@@ -67,6 +67,22 @@ import ThemeToggle from "./ThemeToggle.astro";
     background: var(--color-nav-pill);
   }
 
+  :global(
+    [data-nav-pill-list].has-sliding-pill .nav-link[aria-current="location"]
+  ) {
+    background: transparent;
+  }
+
+  :global(.nav-pill-track[data-visible="true"]) {
+    opacity: 1;
+  }
+
+  :global(.nav-pill-track[data-ready="true"]) {
+    transition:
+      clip-path 300ms var(--ease-out),
+      opacity 180ms var(--ease-out);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     :global(.nav-top-link:hover) {
       color: var(--color-ink);
@@ -84,6 +100,13 @@ import ThemeToggle from "./ThemeToggle.astro";
     :global(.nav-drawer-link[aria-current="location"]:hover) {
       color: var(--color-nav-active);
       background: var(--color-nav-pill);
+    }
+
+    :global(
+      [data-nav-pill-list].has-sliding-pill
+        .nav-link[aria-current="location"]:hover
+    ) {
+      background: transparent;
     }
 
     .nav-top-menu:hover {
@@ -108,17 +131,27 @@ import ThemeToggle from "./ThemeToggle.astro";
     :global(.theme-btn:hover .theme-sun circle) {
       fill: currentColor;
     }
+  }
 
-    :global(.theme-btn:active) {
-      transform: translateY(1px);
-    }
+  :global(.theme-btn:active) {
+    transform: scale(0.94);
+  }
+
+  .nav-menu-btn:active {
+    transform: scale(0.96);
+  }
+
+  :global(.nav-top-link:active),
+  :global(.nav-dock-link:active),
+  :global(.nav-drawer-link:active) {
+    transform: scale(0.97);
   }
 
   .nav-dock {
     transition:
-      opacity var(--dur-long) var(--ease-in-out),
-      transform var(--dur-long) var(--ease-in-out),
-      visibility 0s linear var(--dur-long);
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out),
+      visibility 0s linear 220ms;
   }
 
   .nav-dock.is-visible {
@@ -127,9 +160,17 @@ import ThemeToggle from "./ThemeToggle.astro";
     pointer-events: auto;
     transform: translateY(0);
     transition:
-      opacity var(--dur-long) var(--ease-in-out),
-      transform var(--dur-long) var(--ease-in-out),
+      opacity 280ms var(--ease-out),
+      transform 280ms var(--ease-out),
       visibility 0s linear 0s;
+  }
+
+  :global(.theme-icon) {
+    transform-origin: center;
+    transition:
+      opacity 340ms var(--ease-out),
+      transform 400ms var(--ease-out),
+      filter 340ms var(--ease-out);
   }
 
   :global(.theme-moon path),
@@ -138,26 +179,42 @@ import ThemeToggle from "./ThemeToggle.astro";
     transition: fill var(--dur-micro) var(--ease-out);
   }
 
-  :global(.theme-btn[aria-pressed="false"] .theme-sun),
+  :global(.theme-btn[aria-pressed="false"] .theme-sun) {
+    opacity: 0;
+    transform: scale(0.72) rotate(32deg);
+    filter: blur(3px);
+    pointer-events: none;
+  }
+
   :global(.theme-btn[aria-pressed="true"] .theme-moon) {
-    display: none;
+    opacity: 0;
+    transform: scale(0.72) rotate(-32deg);
+    filter: blur(3px);
+    pointer-events: none;
+  }
+
+  :global(.theme-btn[aria-pressed="false"] .theme-moon),
+  :global(.theme-btn[aria-pressed="true"] .theme-sun) {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0px);
   }
 
   :global(.nav-drawer) {
-    transform: translateY(-8px) scale(0.97);
+    transform: translateY(-8px) scale(0.96);
     transition:
-      opacity 320ms var(--ease-in-out),
-      transform 320ms var(--ease-out);
+      opacity 240ms var(--ease-out),
+      transform 240ms var(--ease-out);
   }
 
   :global(.nav-drawer[data-placement="below"]) {
-    transform-origin: top left;
-    transform: translateY(-8px) scale(0.97);
+    transform-origin: var(--origin-x, 24px) top;
+    transform: translateY(-8px) scale(0.96);
   }
 
   :global(.nav-drawer[data-placement="above"]) {
-    transform-origin: bottom center;
-    transform: translateY(8px) scale(0.97);
+    transform-origin: var(--origin-x, 50%) bottom;
+    transform: translateY(8px) scale(0.96);
   }
 
   :global(.nav-drawer[data-open="true"]) {
@@ -165,20 +222,32 @@ import ThemeToggle from "./ThemeToggle.astro";
     transform: translateY(0) scale(1);
   }
 
+  @starting-style {
+    :global(.nav-drawer[data-open="true"][data-placement="below"]) {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+    }
+
+    :global(.nav-drawer[data-open="true"][data-placement="above"]) {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+
   :global(.nav-drawer[data-closing="true"]) {
     opacity: 0;
     pointer-events: none;
     transition:
-      opacity 280ms var(--ease-in-out),
-      transform 280ms var(--ease-in-out);
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
   }
 
   :global(.nav-drawer[data-closing="true"][data-placement="below"]) {
-    transform: translateY(-6px) scale(0.975);
+    transform: translateY(-6px) scale(0.97);
   }
 
   :global(.nav-drawer[data-closing="true"][data-placement="above"]) {
-    transform: translateY(6px) scale(0.975);
+    transform: translateY(6px) scale(0.97);
   }
 
   @media (max-width: 36rem) {
@@ -193,12 +262,64 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav-dock,
-    .nav-dock.is-visible,
+    .nav-dock {
+      transform: none;
+      transition:
+        opacity 150ms ease,
+        visibility 0s linear 150ms;
+    }
+
+    .nav-dock.is-visible {
+      transform: none;
+      transition:
+        opacity 150ms ease,
+        visibility 0s linear 0s;
+    }
+
     :global(.nav-drawer),
+    :global(.nav-drawer[data-placement="below"]),
+    :global(.nav-drawer[data-placement="above"]),
+    :global(.nav-drawer[data-open="true"]),
+    :global(.nav-drawer[data-closing="true"]),
+    :global(.nav-drawer[data-closing="true"][data-placement="below"]),
+    :global(.nav-drawer[data-closing="true"][data-placement="above"]) {
+      transform: none;
+      transition: opacity 120ms ease;
+    }
+
+    @starting-style {
+      :global(.nav-drawer[data-open="true"][data-placement="below"]),
+      :global(.nav-drawer[data-open="true"][data-placement="above"]) {
+        opacity: 0;
+        transform: none;
+      }
+    }
+
+    :global(.nav-pill-track[data-ready="true"]) {
+      transition: opacity 120ms ease;
+    }
+
+    :global(.theme-icon) {
+      transition: opacity 120ms ease;
+    }
+
+    :global(.theme-btn[aria-pressed="false"] .theme-sun),
+    :global(.theme-btn[aria-pressed="true"] .theme-moon) {
+      transform: none;
+      filter: none;
+    }
+
     :global(.theme-moon path),
     :global(.theme-sun circle) {
-      transition: none;
+      transition: fill 120ms ease;
+    }
+
+    :global(.theme-btn:active),
+    .nav-menu-btn:active,
+    :global(.nav-top-link:active),
+    :global(.nav-dock-link:active),
+    :global(.nav-drawer-link:active) {
+      transform: none;
     }
   }
 </style>
