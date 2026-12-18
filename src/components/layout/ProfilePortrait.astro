@@ -6,7 +6,7 @@ import profilePic from "../../assets/profile.png";
 <div class="sidebar grid grid-cols-1 min-[40.0625rem]:col-start-2 min-[40.0625rem]:row-start-1 min-[40.0625rem]:self-center">
   <div class="grid grid-cols-1">
     <div class="profile w-[min(100%,clamp(160px,46vw,250px))] justify-self-center min-[40.0625rem]:w-full">
-      <div class="profile-wrapper aspect-square w-full overflow-hidden rounded-portrait border border-[color-mix(in_oklab,var(--color-accent)_28%,var(--color-border))] bg-paper-2 shadow-portrait">
+      <div class="profile-wrapper aspect-square w-full overflow-hidden rounded-portrait border border-transparent bg-paper-2 shadow-portrait">
         <Image
           src={profilePic}
           loading="eager"
@@ -14,7 +14,7 @@ import profilePic from "../../assets/profile.png";
           format="webp"
           quality={90}
           alt="Pixel-art portrait of Sander de Jong"
-          class="h-full w-full object-cover brightness-(--portrait-brightness)"
+          class="content-image h-full w-full rounded-[calc(var(--radius-portrait)-1px)] object-cover brightness-(--portrait-brightness)"
           width={460}
           height={460}
         />

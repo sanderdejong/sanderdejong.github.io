@@ -10,7 +10,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     <div class="site-container flex items-center justify-between gap-4 pt-6 pb-2 max-[40rem]:pt-4 max-[40rem]:pb-1">
       <NavLinks variant="top" />
       <button
-        class="nav-menu-btn nav-top-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-nav-pill px-3 py-2 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-active transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
+        class="nav-menu-btn nav-top-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-nav-pill py-2 ps-2.5 pe-3 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-active transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
         type="button"
         aria-label="Open navigation menu"
         aria-controls="nav-drawer"
@@ -25,7 +25,7 @@ import ThemeToggle from "./ThemeToggle.astro";
   </nav>
 
   <nav
-    class="nav-dock pointer-events-none invisible fixed inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] z-(--z-sticky-nav) mx-auto flex w-fit max-w-[calc(100%-var(--space-md))] translate-y-2 items-center gap-1 rounded-portrait border border-nav-border bg-nav-bg px-2 py-1 text-nav-ink opacity-0 shadow-nav backdrop-blur-[10px] backdrop-saturate-[1.2] contain-[layout_style] max-[40rem]:bottom-[calc(2rem+env(safe-area-inset-bottom))] max-[40rem]:p-1"
+    class="nav-dock pointer-events-none invisible fixed inset-x-0 bottom-[calc(2.5rem+env(safe-area-inset-bottom))] z-(--z-sticky-nav) mx-auto flex w-fit max-w-[calc(100%-var(--space-md))] translate-y-2 items-center gap-1 rounded-portrait border border-nav-border bg-nav-bg p-[5px] text-nav-ink opacity-0 shadow-nav backdrop-blur-[10px] backdrop-saturate-[1.2] contain-[layout_style] max-[40rem]:bottom-[calc(2rem+env(safe-area-inset-bottom))] max-[40rem]:p-[5px]"
     id="nav-dock"
     aria-label="Section navigation"
     aria-hidden="true"
@@ -33,7 +33,7 @@ import ThemeToggle from "./ThemeToggle.astro";
   >
     <NavLinks variant="dock" />
     <button
-      class="nav-menu-btn nav-dock-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-transparent px-3 py-2 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-ink transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
+      class="nav-menu-btn nav-dock-menu js-nav-menu-btn hidden min-h-11 cursor-pointer items-center gap-2 rounded-pill border-0 bg-transparent py-2 ps-2.5 pe-3 text-[length:var(--text-sm)] font-medium whitespace-nowrap text-nav-ink transition-colors duration-120 ease-out focus-visible:outline-offset-2 motion-reduce:transition-none"
       type="button"
       aria-label="Open navigation menu"
       aria-controls="nav-drawer"

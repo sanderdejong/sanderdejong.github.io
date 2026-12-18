@@ -187,8 +187,6 @@ import IconButton from "../../ui/IconButton.astro";
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    border: 1px solid
-      color-mix(in oklab, var(--color-band-ink) 20%, transparent);
   }
 
   .photo-stage-media :global(.photo-stage-img) {
@@ -200,6 +198,8 @@ import IconButton from "../../ui/IconButton.astro";
     width: auto;
     height: auto;
     object-fit: contain;
+    outline: 1px solid oklch(1 0 0 / 0.1);
+    outline-offset: -1px;
   }
 
   .photo-stage-media :global(.photo-watermark) {

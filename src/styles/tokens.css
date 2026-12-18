@@ -143,6 +143,7 @@
   --radius-card: 12px;
   --radius-portrait: 14px;
   --radius-pill: 8px;
+  --image-outline: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
   --rule-hair: 1px;
   --tracking-display: -0.025em;
   --display-weight: 600;

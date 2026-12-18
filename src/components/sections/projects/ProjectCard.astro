@@ -92,7 +92,7 @@ const { project, index, total } = Astro.props;
             "block h-full w-full",
             project.image.fit === "contain"
               ? "object-contain p-10"
-              : "object-cover",
+              : "content-image rounded-b-[calc(var(--radius-card)-1px)] object-cover min-[52rem]:rounded-b-none min-[52rem]:rounded-e-[calc(var(--radius-card)-1px)]",
           ]}
           src={project.image.src}
           alt={project.image.alt}

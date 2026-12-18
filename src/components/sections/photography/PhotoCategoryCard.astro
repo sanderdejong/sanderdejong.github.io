@@ -24,7 +24,10 @@ const countLabel =
     aria-controls="photo-dialog"
   >
     <span
-      class="block aspect-4/3 w-full overflow-hidden border-b border-border bg-paper-2"
+      class:list={[
+        "relative block aspect-4/3 w-full overflow-hidden border-b border-border bg-paper-2",
+        cover?.src && "photo-cover-frame",
+      ]}
       aria-hidden="true"
     >
       {cover?.src ? (
@@ -80,6 +83,17 @@ const countLabel =
 
   :global(.photo-cover-img) {
     transition: transform var(--dur-long) var(--ease-out);
+  }
+
+  .photo-cover-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-top-left-radius: calc(var(--radius-card) - 1px);
+    border-top-right-radius: calc(var(--radius-card) - 1px);
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
   }
 
   .photo-card-title {

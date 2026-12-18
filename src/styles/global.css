@@ -269,6 +269,11 @@
     background: var(--color-plate);
   }
 
+  .content-image {
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+
   .visually-hidden {
     position: absolute;
     width: 1px;
