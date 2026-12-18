@@ -8,7 +8,7 @@ export function initNavbar() {
     document
       .querySelectorAll<HTMLButtonElement>(".js-theme-btn")
       .forEach((btn) => {
-        btn.hidden = false;
+        btn.dataset.ready = "true";
         btn.setAttribute("aria-pressed", String(isDark));
         btn.setAttribute(
           "title",
@@ -275,9 +275,6 @@ export function initNavbar() {
   }
 
   function setup() {
-    const navRoot = document.getElementById("nav-root");
-    if (navRoot) navRoot.classList.add("has-mobile-drawer");
-
     cachedSections = ["about", "projects", "photography", "stats", "contact"]
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -313,7 +310,6 @@ export function initNavbar() {
     document
       .querySelectorAll<HTMLButtonElement>(".js-nav-menu-btn")
       .forEach((btn) => {
-        btn.hidden = false;
         if (btn.dataset.drawerInit) return;
         btn.dataset.drawerInit = "true";
         btn.addEventListener("click", () => {

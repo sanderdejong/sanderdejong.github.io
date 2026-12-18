@@ -90,6 +90,8 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
   <script is:inline define:vars={{ themeColor }}>
     // Runs after the theme-color metas so it can set them; still before first paint: a saved choice wins, otherwise follow the system.
     // The Navbar toggle calls applyTheme too, so the colours live only in this layout.
+    // Lets CSS lay out JS-enhanced UI (the mobile menu button) on first paint instead of after hydration.
+    document.documentElement.classList.add("js");
     window.applyTheme = (isDark, doc = document) => {
       doc.documentElement.classList.toggle("dark", isDark);
       doc.documentElement.classList.toggle("light", !isDark);

@@ -1,6 +1,7 @@
 ---
 import Icon from "../../ui/Icon.astro";
 import MobileDrawer from "./MobileDrawer.astro";
+import NavCurrentLabel from "./NavCurrentLabel.astro";
 import NavLinks from "./NavLinks.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 ---
@@ -15,7 +16,6 @@ import ThemeToggle from "./ThemeToggle.astro";
         aria-label="Open navigation menu"
         aria-controls="nav-drawer"
         aria-expanded="false"
-        hidden
       >
         <Icon name="menu" size={18} />
         <span class="js-nav-current">Menu</span>
@@ -38,10 +38,9 @@ import ThemeToggle from "./ThemeToggle.astro";
       aria-label="Open navigation menu"
       aria-controls="nav-drawer"
       aria-expanded="false"
-      hidden
     >
       <Icon name="menu" size={17} />
-      <span class="js-nav-current">Menu</span>
+      <NavCurrentLabel />
     </button>
     <span
       class="mx-0.5 h-[18px] w-px shrink-0 bg-nav-border"
@@ -60,6 +59,16 @@ import ThemeToggle from "./ThemeToggle.astro";
 </script>
 
 <style>
+  /* Theme buttons keep their space from first paint; they're revealed once
+     navbar.ts has synced aria-pressed, and dropped entirely without JS. */
+  :global(.js-theme-btn:not([data-ready])) {
+    visibility: hidden;
+  }
+
+  :global(html:not(.js) .js-theme-btn) {
+    display: none;
+  }
+
   :global(.nav-top-link[aria-current="location"]),
   :global(.nav-dock-link[aria-current="location"]),
   :global(.nav-drawer-link[aria-current="location"]) {
@@ -251,12 +260,12 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
 
   @media (max-width: 36rem) {
-    .nav-root.has-mobile-drawer :global(.nav-top-list),
-    .nav-root.has-mobile-drawer :global(.nav-dock-list) {
+    :global(html.js) .nav-root :global(.nav-top-list),
+    :global(html.js) .nav-root :global(.nav-dock-list) {
       display: none;
     }
 
-    .nav-root.has-mobile-drawer .nav-menu-btn {
+    :global(html.js) .nav-root .nav-menu-btn {
       display: inline-flex;
     }
   }

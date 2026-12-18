@@ -1,0 +1,16 @@
+---
+import { sectionLabels } from "../../../data/navigation";
+
+// Every label navbar.ts can swap in, stacked invisibly so the button is always
+// as wide as the longest one and the centered dock doesn't resize (and move the theme button) while scrolling.
+const labels = ["Menu", ...Object.values(sectionLabels)];
+---
+
+<span class="inline-grid text-start">
+  <span class="js-nav-current col-start-1 row-start-1">Menu</span>
+  {labels.map((label) => (
+    <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+      {label}
+    </span>
+  ))}
+</span>
