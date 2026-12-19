@@ -15,13 +15,13 @@
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
   --text-2xl: 1.875rem;
-  --text-display: clamp(2.4rem, 4.2vw + 0.75rem, 4.35rem);
+  --text-display: clamp(2.4rem, 4.2vw + 0.75rem, 4.25rem);
   --text-section: clamp(1.85rem, 2.2vw + 0.9rem, 3rem);
   --text-title: clamp(1.2rem, 0.7vw + 0.85rem, 1.5rem);
-  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.3rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-entrance: cubic-bezier(0.22, 0.82, 0.26, 1);
+  --text-lead: clamp(1.0625rem, 0.25vw + 0.98rem, 1.1875rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-entrance: var(--ease-out);
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
@@ -33,58 +33,55 @@
   --z-sticky-nav: 300;
   --z-modal: 400;
 
-  /* Fireside Studio — Light (Warm Ivory & Cozy Espresso) / Dark (Roasted Cocoa) */
-  --color-paper: light-dark(oklch(98.2% 0.01 80), oklch(20.5% 0.015 45));
-  --color-paper-2: light-dark(oklch(94.4% 0.016 70), oklch(24.5% 0.017 45));
-  --color-plate: light-dark(oklch(99.6% 0.005 80), oklch(24.5% 0.017 45));
-  --color-plate-ink: light-dark(oklch(25% 0.025 45), oklch(95.2% 0.014 70));
-  --color-ink: light-dark(oklch(25% 0.025 45), oklch(95.2% 0.014 70));
-  --color-ink-2: light-dark(oklch(41% 0.025 45), oklch(82.5% 0.02 65));
-  --color-muted: light-dark(oklch(51% 0.025 45), oklch(68.5% 0.022 55));
+  /* Warm Starlight & Charcoal — Light (Warm Alabaster & Charcoal) / Dark (Soft Warm Charcoal) */
+  --color-paper: light-dark(oklch(98.2% 0.006 75), oklch(21% 0.009 58));
+  --color-paper-2: light-dark(oklch(94.8% 0.009 72), oklch(26% 0.01 58));
+  --color-plate: light-dark(oklch(99.6% 0.003 75), oklch(26% 0.01 58));
+  --color-plate-ink: light-dark(oklch(20% 0.012 58), oklch(96% 0.006 75));
+  --color-ink: light-dark(oklch(20% 0.012 58), oklch(96% 0.006 75));
+  --color-ink-2: light-dark(oklch(38% 0.012 58), oklch(79% 0.01 70));
+  --color-muted: light-dark(oklch(52.5% 0.012 60), oklch(66% 0.01 65));
   --color-rule: light-dark(
-    oklch(86% 0.02 60),
-    color-mix(in oklab, var(--color-ink) 12%, transparent)
+    oklch(20% 0.012 58 / 0.11),
+    oklch(96% 0.006 75 / 0.12)
   );
   --color-border: light-dark(
-    color-mix(in oklab, var(--color-ink) 10%, transparent),
-    color-mix(in oklab, var(--color-ink) 9%, transparent)
+    oklch(20% 0.012 58 / 0.08),
+    oklch(96% 0.006 75 / 0.09)
   );
 
-  --color-accent: light-dark(oklch(63% 0.155 45), oklch(75% 0.135 55));
-  --color-mark: light-dark(oklch(52% 0.145 43), oklch(78% 0.125 56));
-  --color-accent-deep: light-dark(oklch(44% 0.13 42), oklch(84% 0.105 58));
-  --color-focus: light-dark(oklch(55% 0.15 44), oklch(75% 0.135 55));
+  --color-accent: light-dark(oklch(57% 0.135 48), oklch(76% 0.11 60));
+  --color-mark: light-dark(oklch(51% 0.13 46), oklch(78% 0.105 62));
+  --color-accent-deep: light-dark(oklch(43% 0.115 44), oklch(85% 0.08 66));
+  --color-focus: light-dark(oklch(55% 0.135 48), oklch(76% 0.11 60));
 
   --color-nav-bg: light-dark(
-    color-mix(in oklab, var(--color-plate) 82%, transparent),
-    color-mix(in oklab, var(--color-paper) 84%, transparent)
+    color-mix(in oklab, var(--color-plate) 74%, transparent),
+    color-mix(in oklab, var(--color-paper-2) 74%, transparent)
   );
   --color-nav-ink: var(--color-ink);
   --color-nav-muted: var(--color-ink-2);
   --color-nav-active: light-dark(var(--color-mark), var(--color-accent));
   --color-nav-border: light-dark(
-    color-mix(in oklab, var(--color-ink) 14%, transparent),
-    color-mix(in oklab, var(--color-ink) 16%, transparent)
+    oklch(20% 0.012 58 / 0.09),
+    oklch(96% 0.006 75 / 0.12)
   );
   --color-nav-pill: light-dark(
-    color-mix(in oklab, var(--color-accent) 14%, transparent),
-    color-mix(in oklab, var(--color-accent) 20%, transparent)
+    color-mix(in oklab, var(--color-accent) 12%, transparent),
+    color-mix(in oklab, var(--color-accent) 18%, transparent)
   );
-  --color-hover-surface: light-dark(
-    oklch(96.8% 0.022 65),
-    oklch(28.5% 0.022 46)
-  );
+  --color-hover-surface: light-dark(oklch(95.2% 0.01 70), oklch(30% 0.011 58));
   --color-hover-border: color-mix(
     in oklab,
-    var(--color-accent) 42%,
+    var(--color-accent) 40%,
     transparent
   );
 
-  --color-band: light-dark(oklch(28.5% 0.028 45), oklch(24.8% 0.02 48));
-  --color-band-ink: light-dark(oklch(97% 0.012 72), oklch(95.2% 0.014 70));
-  --color-band-muted: light-dark(oklch(84% 0.022 65), oklch(81.5% 0.02 65));
-  --color-band-shadow: light-dark(oklch(21% 0.02 45), oklch(15% 0.014 45));
-  --color-pop: oklch(75% 0.135 55);
+  --color-band: light-dark(oklch(20% 0.012 58), oklch(17% 0.01 56));
+  --color-band-ink: oklch(96% 0.006 75);
+  --color-band-muted: oklch(75% 0.01 70);
+  --color-band-shadow: oklch(8% 0.008 45);
+  --color-pop: oklch(76% 0.11 60);
 
   --color-github-icon: light-dark(oklch(45% 0.095 148), oklch(74% 0.095 148));
   --color-github-surface: light-dark(
@@ -128,25 +125,28 @@
     0 4px 14px -6px light-dark(oklch(28% 0.04 45 / 0.12), oklch(0% 0 0 / 0.36)),
     0 1px 3px light-dark(oklch(28% 0.04 45 / 0.05), oklch(0% 0 0 / 0.18));
   --shadow-portrait:
-    0 18px 38px -12px
-      light-dark(oklch(54% 0.13 44 / 0.28), oklch(75% 0.13 55 / 0.18)),
-    0 7px 16px -6px light-dark(oklch(23% 0.02 45 / 0.12), oklch(0% 0 0 / 0.5));
+    0 24px 52px -18px
+      light-dark(oklch(26% 0.035 50 / 0.2), oklch(0% 0 0 / 0.65)),
+    0 8px 20px -10px light-dark(oklch(26% 0.025 50 / 0.1), oklch(0% 0 0 / 0.4));
   --shadow-nav:
-    0 8px 22px -6px light-dark(oklch(21% 0.03 45 / 0.22), oklch(0% 0 0 / 0.6)),
-    0 2px 8px light-dark(oklch(21% 0.03 45 / 0.1), oklch(0% 0 0 / 0.32));
+    0 8px 22px -6px light-dark(oklch(20% 0.02 50 / 0.14), oklch(0% 0 0 / 0.6)),
+    0 2px 8px light-dark(oklch(20% 0.02 50 / 0.07), oklch(0% 0 0 / 0.32));
 
   --color-dot: light-dark(
-    color-mix(in oklab, var(--color-ink) 12%, transparent),
-    color-mix(in oklab, var(--color-ink) 10%, transparent)
+    oklch(20% 0.012 58 / 0.13),
+    oklch(96% 0.006 75 / 0.13)
   );
   --portrait-brightness: 1;
 
   --radius-card: 12px;
-  --radius-portrait: 14px;
+  --radius-portrait: 16px;
   --radius-pill: 8px;
-  --image-outline: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
+  --image-outline: light-dark(
+    oklch(20% 0.01 55 / 0.07),
+    oklch(98% 0.01 75 / 0.1)
+  );
   --rule-hair: 1px;
-  --tracking-display: -0.025em;
+  --tracking-display: -0.032em;
   --display-weight: 600;
 }
 
@@ -170,7 +170,7 @@
   --portrait-brightness: 0.94;
 }
 
-/* Without script the class never lands, so the system setting picks the roasted cocoa dark mode. */
+/* Without script the class never lands, so the system setting picks the soft warm charcoal dark mode. */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;

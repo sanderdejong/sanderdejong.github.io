@@ -8,9 +8,11 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="text-muted">
-  <div class="site-container flex justify-center pt-0 pb-[calc(var(--space-2xl)+var(--space-lg))] text-center">
-    <p class="m-0 text-[length:var(--text-sm)] text-inherit">
-      &copy; {year} {author}
-    </p>
+  <div class="site-container">
+    <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 pt-4 pb-[calc(var(--space-2xl)+var(--space-lg))] text-center text-[length:var(--text-xs)] min-[48.0625rem]:pb-10">
+      <span>
+        &copy; {year} {author}
+      </span>
+    </div>
   </div>
 </footer>

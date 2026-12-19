@@ -1,15 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/sections/HeroSection.astro";
-import AboutSection from "../components/sections/AboutSection.astro";
-import ProjectsSection from "../components/sections/projects/ProjectsSection.astro";
-import PhotographySection from "../components/sections/photography/PhotographySection.astro";
-import StatsSection from "../components/sections/stats/StatsSection.astro";
-import ContactSection from "../components/sections/contact/ContactSection.astro";
 
 const siteUrl = Astro.site?.toString() ?? "https://sanderdejong.dev/";
 const description =
-  "Sander de Jong — Software & AWS Cloud Engineer with 6+ years of experience building cloud-native Java, AWS, distributed, and serverless systems.";
+  "Sander de Jong — Software & Cloud Engineer with 10+ years of experience building cloud-native systems and agentic workflows.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -20,7 +15,7 @@ const structuredData = {
       name: "Sander de Jong",
       url: siteUrl,
       image: new URL("/og.png", siteUrl).toString(),
-      jobTitle: "Software & AWS Cloud Engineer",
+      jobTitle: "Software & Cloud Engineer",
       description,
       email: "mailto:hi@sanderdejong.dev",
       sameAs: [
@@ -50,7 +45,7 @@ const structuredData = {
       "@type": "ProfilePage",
       "@id": `${siteUrl}#webpage`,
       url: siteUrl,
-      name: "Sander de Jong - Software & AWS Cloud Engineer",
+      name: "Sander de Jong - Software & Cloud Engineer",
       description,
       isPartOf: { "@id": `${siteUrl}#website` },
       mainEntity: { "@id": `${siteUrl}#person` },
@@ -60,16 +55,12 @@ const structuredData = {
 };
 ---
 
-<BaseLayout pageDescription={description} structuredData={structuredData}>
+<BaseLayout
+  pageDescription={description}
+  structuredData={structuredData}
+  showNavbar={false}
+  centerContent={true}
+  followSystemTheme={true}
+>
   <HeroSection />
-  <div
-    class="col-span-full grid min-w-0 gap-(--section-pad) pb-(--section-pad)"
-    slot="sections"
-  >
-    <AboutSection />
-    <ProjectsSection />
-    <PhotographySection />
-    <StatsSection />
-    <ContactSection />
-  </div>
 </BaseLayout>

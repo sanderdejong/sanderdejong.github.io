@@ -27,7 +27,7 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: "Bricolage Grotesque",
+      name: "Space Grotesk",
       cssVariable: "--font-display",
       weights: [500, 600],
       styles: ["normal"],
@@ -36,7 +36,7 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: "DM Sans",
+      name: "Instrument Sans",
       cssVariable: "--font-body",
       weights: [400, 500],
       styles: ["normal"],
@@ -45,9 +45,9 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: "JetBrains Mono",
+      name: "Space Mono",
       cssVariable: "--font-mono",
-      weights: [400, 500],
+      weights: [400],
       styles: ["normal"],
       subsets: ["latin"],
       fallbacks: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],

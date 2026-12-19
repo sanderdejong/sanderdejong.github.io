@@ -9,62 +9,107 @@ Astro.response.status = 404;
   pageTitle="Page not found - Sander de Jong"
   portrait={false}
   robots="noindex, follow"
+  showNavbar={false}
+  centerContent={true}
+  followSystemTheme={true}
 >
-  <Section>
-    <hgroup>
-      <h1>
-        page not found<span class="period">.</span>
-      </h1>
-      <p class="standfirst">Error 404</p>
+  <Section class="not-found">
+    <hgroup class="not-found-group flex flex-col items-start">
+      <h1 class="not-found-title">Page not found</h1>
+      <p class="standfirst m-0 font-mono font-normal text-mark">Error 404</p>
     </hgroup>
-    <p>
-      The page you’re looking for doesn’t exist. Return to{" "}
-      <a href="/">the home page</a>.
-    </p>
+    <div class="not-found-body grid gap-4">
+      <p class="not-found-copy text-ink-2">
+        The page you’re looking for doesn’t exist.
+      </p>
+      <p class="not-found-copy text-ink-2">
+        Return to <a href="/">the home page</a>.
+      </p>
+    </div>
   </Section>
 </BaseLayout>
 
 <style>
+  :global(section.not-found) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .not-found-group {
+    gap: 0.5rem;
+    margin-bottom: 1.125rem;
+  }
+
+  :global(section.not-found) .not-found-group > p.standfirst {
+    font-size: clamp(0.875rem, 0.22vw + 0.8rem, 0.98rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  hgroup h1.not-found-title {
+    margin: 0;
+    font-size: clamp(2.2rem, 3.8vw + 0.8rem, 3.4rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.034em;
+    color: var(--color-ink);
+  }
+
+  :global(section.not-found) .not-found-copy {
+    font-size: clamp(0.9375rem, 0.16vw + 0.88rem, 1rem);
+    font-weight: 400;
+    line-height: 1.62;
+    letter-spacing: 0.002em;
+    max-width: none;
+  }
+
   /* Mirrors the home hero entrance (HeroSection.astro). */
   @media (prefers-reduced-motion: no-preference) {
-    hgroup h1 {
-      animation: notfound-rise 580ms var(--ease-entrance) both;
+    hgroup h1.not-found-title {
+      --fade-target: var(--color-ink);
+      animation: color-fade 420ms var(--ease-out) 0ms both;
     }
 
     hgroup .standfirst {
-      animation: notfound-rise-subtle 560ms var(--ease-entrance) 90ms both;
+      --fade-target: var(--color-mark);
+      animation: color-fade 380ms var(--ease-out) 60ms both;
     }
 
-    hgroup + p {
-      animation: notfound-rise-subtle 560ms var(--ease-entrance) 165ms both;
+    .not-found-copy {
+      --fade-target: var(--color-ink-2);
+      animation: color-fade 400ms var(--ease-out) 120ms both;
+    }
+
+    .not-found-copy:nth-child(2) {
+      animation-delay: 175ms;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    hgroup h1,
-    hgroup .standfirst,
-    hgroup + p {
-      animation: notfound-fade 220ms ease both;
+    hgroup .standfirst {
+      --fade-target: var(--color-mark);
+      animation: color-fade 180ms ease both;
+    }
+
+    hgroup h1.not-found-title {
+      --fade-target: var(--color-ink);
+      animation: color-fade 180ms ease both;
+    }
+
+    .not-found-copy {
+      --fade-target: var(--color-ink-2);
+      animation: color-fade 180ms ease both;
     }
   }
 
-  @keyframes notfound-rise {
+  @keyframes color-fade {
     from {
-      opacity: 0;
-      transform: translateY(12px);
+      color: color-mix(in oklab, var(--fade-target) 0%, transparent);
     }
-  }
-
-  @keyframes notfound-rise-subtle {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
-  @keyframes notfound-fade {
-    from {
-      opacity: 0;
+    to {
+      color: var(--fade-target);
     }
   }
 </style>

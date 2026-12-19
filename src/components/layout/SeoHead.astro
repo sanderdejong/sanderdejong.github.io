@@ -6,13 +6,20 @@ interface Props {
   pageTitle: string;
   pageDescription: string;
   robots: string;
+  followSystemTheme?: boolean;
   structuredData?: Record<string, unknown>;
 }
 
-const { pageAuthor, pageTitle, pageDescription, robots, structuredData } =
-  Astro.props;
+const {
+  pageAuthor,
+  pageTitle,
+  pageDescription,
+  robots,
+  followSystemTheme = false,
+  structuredData,
+} = Astro.props;
 
-const themeColor = { light: "#fdf9f3", dark: "#1b1614" };
+const themeColor = { light: "#faf8f4", dark: "#1c1714" };
 const isNoIndex = robots.includes("noindex");
 const canonicalURL = new URL(
   Astro.url.pathname,
@@ -67,7 +74,7 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
   <meta property="og:image:height" content="630" />
   <meta
     property="og:image:alt"
-    content="Sander de Jong, Software & AWS Cloud Engineer"
+    content="Sander de Jong, Software & Cloud Engineer"
   />
 
   <!-- X -->
@@ -78,7 +85,7 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
   <meta name="twitter:image" content={socialImageURL} />
   <meta
     name="twitter:image:alt"
-    content="Sander de Jong, Software & AWS Cloud Engineer"
+    content="Sander de Jong, Software & Cloud Engineer"
   />
 
   {structuredData && (
@@ -87,7 +94,7 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
       set:html={JSON.stringify(structuredData)}
     />
   )}
-  <script is:inline define:vars={{ themeColor }}>
+  <script is:inline define:vars={{ themeColor, followSystemTheme }}>
     // Runs after the theme-color metas so it can set them; still before first paint: a saved choice wins, otherwise follow the system.
     // The Navbar toggle calls applyTheme too, so the colours live only in this layout.
     // Lets CSS lay out JS-enhanced UI (the mobile menu button) on first paint instead of after hydration.
@@ -104,11 +111,21 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
           ),
         );
     };
-    const saved = localStorage.getItem("theme");
-    window.applyTheme(
-      saved
-        ? saved === "dark"
-        : window.matchMedia("(prefers-color-scheme: dark)").matches,
-    );
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    if (followSystemTheme) {
+      let themeTimer;
+      window.applyTheme(systemDark.matches);
+      systemDark.addEventListener("change", (event) => {
+        clearTimeout(themeTimer);
+        document.documentElement.classList.add("theme-transition");
+        window.applyTheme(event.matches);
+        themeTimer = window.setTimeout(() => {
+          document.documentElement.classList.remove("theme-transition");
+        }, 240);
+      });
+    } else {
+      const saved = localStorage.getItem("theme");
+      window.applyTheme(saved ? saved === "dark" : systemDark.matches);
+    }
   </script>
 </head>

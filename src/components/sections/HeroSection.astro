@@ -1,82 +1,342 @@
 ---
 import Section from "../ui/Section.astro";
+import { boulderStat, stepsStat } from "../../data/stats";
+
+const totalFlashes = boulderStat.grades.reduce((sum, g) => sum + g.flashes, 0);
+const totalTops = boulderStat.grades.reduce((sum, g) => sum + g.tops, 0);
+const avgStepsLabel = `${(stepsStat.avgPerWalk / 1000).toFixed(1)}k`;
+const boulderAria = `bouldering (${boulderStat.sessions} sessions this year, ${totalTops} routes topped, ${totalFlashes} routes flashed)`;
+const stepsAria = `exploring (${stepsStat.value} steps this year, ${avgStepsLabel} average steps per walk)`;
+const cameraAria = "camera (Nikon D300s)";
 ---
 
-<Section>
-  <hgroup>
+<Section class="hero-section">
+  <hgroup class="hero-group flex flex-col">
     <h1 class="hero-title">
-      <span class="mb-[0.12em] block text-[clamp(1.5rem,1.8vw+0.85rem,2.35rem)] leading-[1.2] font-medium tracking-[-0.015em]">
-        hi, I am
-      </span>
-      <span class="nowrap">
-        Sander de Jong<span class="period">.</span>
-      </span>
+      <span class="nowrap">Sander de Jong</span>
     </h1>
-    <p class="standfirst">Software &amp; AWS Cloud Engineer</p>
+    <p class="hero-subtitle m-0 font-mono font-normal text-mark">
+      Software &amp; Cloud Engineer
+    </p>
   </hgroup>
-  <p>
-    I have over six years of professional experience, in both small teams and
-    large organizations. I specialize in cloud-native development, primarily
-    using Java and AWS.
-  </p>
+
+  <div class="hero-copy grid gap-4">
+    <p class="hero-lead text-ink-2">
+      I have over ten years of experience building software across both small
+      teams and large organizations. I specialize in crafting cloud-native
+      systems and agentic workflows.
+    </p>
+
+    <p class="hero-lead text-ink-2">
+      Turning complex problems into reliable, maintainable, and secure software
+      is what I enjoy doing.
+    </p>
+
+    <p class="hero-lead text-ink-2">
+      Outside of work, you’ll usually find me{" "}
+      <span class="stat-word" tabindex="0" aria-label={boulderAria}>
+        bouldering
+        <span
+          class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2.5 whitespace-nowrap"
+          aria-hidden="true"
+        >
+          <span class="stat-tooltip-rows font-body">
+            <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+              {boulderStat.sessions}
+            </span>
+            <span class="stat-tooltip-label">sessions this year</span>
+            <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+              {totalTops}
+            </span>
+            <span class="stat-tooltip-label">routes topped</span>
+            <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+              {totalFlashes}
+            </span>
+            <span class="stat-tooltip-label">routes flashed</span>
+          </span>
+        </span>
+      </span>
+      , reading, or{" "}
+      <span class="stat-word" tabindex="0" aria-label={stepsAria}>
+        exploring
+        <span
+          class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2.5 whitespace-nowrap"
+          aria-hidden="true"
+        >
+          <span class="stat-tooltip-rows font-body">
+            <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+              {stepsStat.value}
+            </span>
+            <span class="stat-tooltip-label">steps this year</span>
+            <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+              {avgStepsLabel}
+            </span>
+            <span class="stat-tooltip-label">average steps per walk</span>
+          </span>
+        </span>
+      </span>{" "}
+      the outside world with my{" "}
+      <span class="stat-word" tabindex="0" aria-label={cameraAria}>
+        camera
+        <span
+          class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3 py-2 whitespace-nowrap"
+          aria-hidden="true"
+        >
+          <span class="stat-tooltip-rows stat-tooltip-rows--single font-body">
+            <span class="stat-tooltip-label">Nikon D300s</span>
+          </span>
+        </span>
+      </span>
+      .
+    </p>
+  </div>
 </Section>
 
 <style>
+  .hero-group {
+    gap: 0.5rem;
+    margin-bottom: 1.125rem;
+  }
+
   hgroup h1.hero-title {
-    font-size: min(clamp(2.75rem, 5vw + 0.85rem, 4.85rem), 12.2cqi);
-    line-height: 1.02;
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-inline-start: -0.04em;
+    font-size: min(clamp(2.45rem, 4.1vw + 0.85rem, 3.95rem), 12cqi);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.034em;
+    color: var(--color-ink);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(0.875rem, 0.22vw + 0.8rem, 0.98rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .hero-lead {
+    font-size: clamp(0.9375rem, 0.16vw + 0.88rem, 1rem);
+    font-weight: 400;
+    line-height: 1.62;
+    letter-spacing: 0.002em;
+  }
+
+  .stat-word {
+    position: relative;
+    display: inline;
+    cursor: default;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--color-ink-2) 40%,
+      transparent
+    );
+    transition:
+      text-decoration-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out);
+  }
+
+  .stat-tooltip {
+    --tooltip-bg: light-dark(var(--color-paper), var(--color-paper-2));
+    --tooltip-border: light-dark(
+      oklch(20% 0.012 58 / 0.14),
+      oklch(96% 0.006 75 / 0.14)
+    );
+    --tooltip-ink: var(--color-ink-2);
+    --tooltip-num: var(--color-mark);
+    --tooltip-shadow:
+      0 6px 18px -6px
+        light-dark(oklch(20% 0.02 50 / 0.16), oklch(0% 0 0 / 0.48)),
+      0 2px 5px -1px light-dark(oklch(20% 0.02 50 / 0.07), oklch(0% 0 0 / 0.25));
+    visibility: hidden;
+    background-color: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    transform: translate(-50%, 0);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out),
+      visibility 0s linear 150ms;
+  }
+
+  .stat-tooltip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 7px;
+    height: 7px;
+    background-color: transparent;
+    border-right: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    transform: translate(-50%, -3.5px) rotate(45deg);
+    border-bottom-right-radius: 1px;
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out);
+  }
+
+  .stat-tooltip-rows {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    column-gap: 0.45em;
+    row-gap: 3px;
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    letter-spacing: 0.005em;
+    color: transparent;
+    transition: color 150ms var(--ease-out);
+  }
+
+  .stat-tooltip-rows--single {
+    grid-template-columns: auto;
+  }
+
+  .stat-tooltip-num {
+    text-align: right;
+    color: transparent;
+    transition: color 150ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stat-word:hover {
+      color: var(--color-ink);
+      text-decoration-color: var(--color-mark);
+    }
+
+    .stat-word:hover .stat-tooltip {
+      visibility: visible;
+      background-color: var(--tooltip-bg);
+      border-color: var(--tooltip-border);
+      box-shadow: var(--tooltip-shadow);
+      transition:
+        background-color 150ms var(--ease-out),
+        border-color 150ms var(--ease-out),
+        box-shadow 150ms var(--ease-out),
+        visibility 0s;
+    }
+
+    .stat-word:hover .stat-tooltip::after {
+      background-color: var(--tooltip-bg);
+      border-right-color: var(--tooltip-border);
+      border-bottom-color: var(--tooltip-border);
+    }
+
+    .stat-word:hover .stat-tooltip-rows {
+      color: var(--tooltip-ink);
+    }
+
+    .stat-word:hover .stat-tooltip-num {
+      color: var(--tooltip-num);
+    }
+  }
+
+  .stat-word:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 3px;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-mark);
+  }
+
+  .stat-word:focus-visible .stat-tooltip {
+    visibility: visible;
+    background-color: var(--tooltip-bg);
+    border-color: var(--tooltip-border);
+    box-shadow: var(--tooltip-shadow);
+    transition: none;
+  }
+
+  .stat-word:focus-visible .stat-tooltip::after {
+    background-color: var(--tooltip-bg);
+    border-right-color: var(--tooltip-border);
+    border-bottom-color: var(--tooltip-border);
+    transition: none;
+  }
+
+  .stat-word:focus-visible .stat-tooltip-rows {
+    color: var(--tooltip-ink);
+    transition: none;
+  }
+
+  .stat-word:focus-visible .stat-tooltip-num {
+    color: var(--tooltip-num);
+    transition: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
     hgroup h1.hero-title {
-      animation: hero-rise 580ms var(--ease-entrance) 0ms both;
+      --fade-target: var(--color-ink);
+      animation: color-fade 420ms var(--ease-out) 0ms both;
     }
 
-    hgroup .standfirst {
-      animation: hero-rise-subtle 560ms var(--ease-entrance) 90ms both;
+    .hero-subtitle {
+      --fade-target: var(--color-mark);
+      animation: color-fade 380ms var(--ease-out) 60ms both;
     }
 
-    hgroup + p {
-      animation: hero-rise-subtle 560ms var(--ease-entrance) 165ms both;
+    .hero-lead {
+      --fade-target: var(--color-ink-2);
+      animation: color-fade 400ms var(--ease-out) 120ms both;
+    }
+
+    .hero-lead:nth-child(2) {
+      animation-delay: 175ms;
+    }
+
+    .hero-lead:nth-child(3) {
+      animation-delay: 225ms;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    hgroup h1.hero-title,
-    hgroup .standfirst,
-    hgroup + p {
-      animation: hero-fade 220ms ease both;
+    hgroup h1.hero-title {
+      --fade-target: var(--color-ink);
+      animation: color-fade 180ms ease both;
+    }
+
+    .hero-subtitle {
+      --fade-target: var(--color-mark);
+      animation: color-fade 180ms ease both;
+    }
+
+    .hero-lead {
+      --fade-target: var(--color-ink-2);
+      animation: color-fade 180ms ease both;
+    }
+
+    .stat-tooltip {
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        visibility 0s linear 120ms;
+    }
+
+    .stat-tooltip::after {
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+    }
+
+    .stat-tooltip-rows,
+    .stat-tooltip-num {
+      transition: color 120ms ease;
     }
   }
 
-  @keyframes hero-rise {
+  @keyframes color-fade {
     from {
-      opacity: 0;
-      transform: translateY(12px);
+      color: color-mix(in oklab, var(--fade-target) 0%, transparent);
     }
     to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes hero-rise-subtle {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes hero-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
+      color: var(--fade-target);
     }
   }
 </style>
