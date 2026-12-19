@@ -56,12 +56,7 @@ export default defineConfig({
   image: {
     service: napiImageService(),
   },
-  integrations: [
-    sitemap({
-      filter: (page) =>
-        !/^\/(?:about|projects|contact)\/?$/.test(new URL(page).pathname),
-    }),
-  ],
+  integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import Navbar from "../components/layout/nav/Navbar.astro";
 import ProfilePortrait from "../components/layout/ProfilePortrait.astro";
 import SeoHead from "../components/layout/SeoHead.astro";
 
@@ -10,10 +9,6 @@ interface Props {
   pageDescription?: string;
   portrait?: boolean;
   robots?: string;
-  showNavbar?: boolean;
-  showSectionNav?: boolean;
-  centerContent?: boolean;
-  followSystemTheme?: boolean;
   structuredData?: Record<string, unknown>;
 }
 
@@ -23,10 +18,6 @@ const {
   pageDescription = "Sander de Jong — Software & Cloud Engineer with 10+ years of experience building cloud-native systems and agentic workflows.",
   portrait = true,
   robots = "index, follow",
-  showNavbar = true,
-  showSectionNav = true,
-  centerContent = false,
-  followSystemTheme = false,
   structuredData,
 } = Astro.props;
 ---
@@ -37,52 +28,39 @@ const {
     pageTitle={pageTitle}
     pageDescription={pageDescription}
     robots={robots}
-    followSystemTheme={followSystemTheme}
     structuredData={structuredData}
   />
 
   <body>
     <a
-      class="fixed top-2 left-2 z-[calc(var(--z-sticky-nav)+1)] -translate-y-[calc(100%+var(--space-md))] bg-ink px-3 py-2 font-medium text-paper no-underline focus-visible:translate-y-0"
+      class="fixed top-2 left-2 z-50 -translate-y-[calc(100%+1rem)] bg-ink px-3 py-2 font-medium text-paper no-underline focus-visible:translate-y-0"
       href="#main"
     >
       Skip to content
     </a>
-    {showNavbar && <Navbar showSectionNav={showSectionNav} />}
     <main
-      class:list={[
-        "layout grid flex-1",
-        centerContent
-          ? "content-center py-12 max-[60rem]:py-8"
-          : "content-start pt-16 pb-24 has-[#home]:pb-0 max-[60rem]:pt-10 max-[60rem]:pb-16 max-[60rem]:has-[#home]:pb-0",
-      ]}
+      class="grid flex-1 content-center py-12 max-[60rem]:py-8"
       id="main"
       tabindex="-1"
     >
       <div
         class:list={[
-          "layout-wrapper site-container grid grid-cols-1 gap-y-(--section-gap-s)",
-          centerContent
-            ? portrait
-              ? "max-w-[68rem] items-center justify-center gap-y-12 min-[40.0625rem]:grid-cols-[minmax(0,30rem)_clamp(180px,26vw,300px)] min-[40.0625rem]:gap-x-16 max-[60rem]:gap-x-10"
-              : "max-w-[36rem] items-center justify-center"
-            : "items-start gap-x-(--gap-columns) min-[40.0625rem]:grid-cols-[minmax(0,1fr)_clamp(160px,38vw-84px,460px)]",
+          "site-container grid grid-cols-1 items-center justify-center gap-y-12",
+          portrait
+            ? "max-w-[68rem] min-[40.0625rem]:grid-cols-[minmax(0,30rem)_clamp(180px,26vw,300px)] min-[40.0625rem]:gap-x-16 max-[60rem]:gap-x-10"
+            : "max-w-[36rem]",
         ]}
-        id={Astro.slots.has("sections") ? "home" : undefined}
       >
-        {portrait && <ProfilePortrait showLinks={centerContent} />}
+        {portrait && <ProfilePortrait />}
 
         <article class="min-w-0 min-[40.0625rem]:col-start-1 min-[40.0625rem]:row-start-1 min-[40.0625rem]:self-center">
           <slot />
         </article>
-        <slot name="sections" />
       </div>
     </main>
     <script>
-      import { initInputTracking } from "../scripts/inputTracking";
       import { initTooltipToggle } from "../scripts/tooltipToggle";
 
-      initInputTracking();
       initTooltipToggle();
     </script>
 
@@ -98,20 +76,6 @@ const {
 </html>
 
 <style>
-  .layout {
-    --section-pad: var(--space-3xl);
-  }
-
-  #home {
-    scroll-margin-top: 100vh;
-  }
-
-  @media (max-width: 60rem) {
-    .layout {
-      --section-pad: var(--space-2xl);
-    }
-  }
-
   #main:focus {
     outline: none;
   }

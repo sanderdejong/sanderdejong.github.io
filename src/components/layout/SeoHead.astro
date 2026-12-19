@@ -6,18 +6,11 @@ interface Props {
   pageTitle: string;
   pageDescription: string;
   robots: string;
-  followSystemTheme?: boolean;
   structuredData?: Record<string, unknown>;
 }
 
-const {
-  pageAuthor,
-  pageTitle,
-  pageDescription,
-  robots,
-  followSystemTheme = false,
-  structuredData,
-} = Astro.props;
+const { pageAuthor, pageTitle, pageDescription, robots, structuredData } =
+  Astro.props;
 
 const themeColor = { light: "#faf8f4", dark: "#1c1714" };
 const isNoIndex = robots.includes("noindex");
@@ -94,15 +87,12 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
       set:html={JSON.stringify(structuredData)}
     />
   )}
-  <script is:inline define:vars={{ themeColor, followSystemTheme }}>
-    // Runs after the theme-color metas so it can set them; still before first paint: a saved choice wins, otherwise follow the system.
-    // The Navbar toggle calls applyTheme too, so the colours live only in this layout.
-    // Lets CSS lay out JS-enhanced UI (the mobile menu button) on first paint instead of after hydration.
-    document.documentElement.classList.add("js");
-    window.applyTheme = (isDark, doc = document) => {
-      doc.documentElement.classList.toggle("dark", isDark);
-      doc.documentElement.classList.toggle("light", !isDark);
-      doc
+  <script is:inline define:vars={{ themeColor }}>
+    // Runs after the theme-color metas so it can sync them before first paint, then follows system theme changes.
+    const applyTheme = (isDark) => {
+      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("light", !isDark);
+      document
         .querySelectorAll('meta[name="theme-color"]')
         .forEach((m) =>
           m.setAttribute(
@@ -112,20 +102,15 @@ const socialImageURL = new URL("/og.png", Astro.site || Astro.url.origin);
         );
     };
     const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-    if (followSystemTheme) {
-      let themeTimer;
-      window.applyTheme(systemDark.matches);
-      systemDark.addEventListener("change", (event) => {
-        clearTimeout(themeTimer);
-        document.documentElement.classList.add("theme-transition");
-        window.applyTheme(event.matches);
-        themeTimer = window.setTimeout(() => {
-          document.documentElement.classList.remove("theme-transition");
-        }, 240);
-      });
-    } else {
-      const saved = localStorage.getItem("theme");
-      window.applyTheme(saved ? saved === "dark" : systemDark.matches);
-    }
+    let themeTimer;
+    applyTheme(systemDark.matches);
+    systemDark.addEventListener("change", (event) => {
+      clearTimeout(themeTimer);
+      document.documentElement.classList.add("theme-transition");
+      applyTheme(event.matches);
+      themeTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove("theme-transition");
+      }, 240);
+    });
   </script>
 </head>

@@ -3,19 +3,6 @@ import { Image } from "astro:assets";
 import profilePic from "../../assets/profile.png";
 import { contactChannels } from "../../data/contact";
 import Icon from "../ui/Icon.astro";
-
-interface Props {
-  showLinks?: boolean;
-}
-
-const { showLinks = false } = Astro.props;
-
-const linkOrder = ["mail", "linkedin", "github", "instagram"] as const;
-const socialLinks = linkOrder
-  .map((id) => contactChannels.find((channel) => channel.id === id))
-  .filter((channel): channel is NonNullable<typeof channel> =>
-    Boolean(channel?.href || channel?.comingSoon),
-  );
 ---
 
 <div class="sidebar grid grid-cols-1 min-[40.0625rem]:col-start-2 min-[40.0625rem]:row-start-1 min-[40.0625rem]:self-center">
@@ -35,46 +22,42 @@ const socialLinks = linkOrder
         />
       </div>
 
-      {showLinks && socialLinks.length > 0 && (
-        <nav
-          class="profile-links mt-5 flex items-center justify-center gap-5 min-[40.0625rem]:absolute min-[40.0625rem]:inset-x-0 min-[40.0625rem]:top-full"
-          aria-label="Contact and social links"
-        >
-          {socialLinks.map((channel) =>
-            channel.comingSoon ? (
+      <nav
+        class="profile-links mt-5 flex items-center justify-center gap-5 min-[40.0625rem]:absolute min-[40.0625rem]:inset-x-0 min-[40.0625rem]:top-full"
+        aria-label="Contact and social links"
+      >
+        {contactChannels.map((channel) =>
+          channel.comingSoon ? (
+            <span
+              class="profile-link profile-link--disabled relative inline-flex items-center justify-center rounded-sm p-1 text-muted"
+              data-tooltip-trigger
+              role="link"
+              aria-disabled="true"
+              aria-label={`${channel.name} (coming soon)`}
+              tabindex="0"
+            >
+              <Icon name={channel.icon} size={18} />
               <span
-                class="profile-link profile-link--disabled relative inline-flex items-center justify-center rounded-sm p-1 text-muted"
-                data-tooltip-trigger
-                role="link"
-                aria-disabled="true"
-                aria-label={`${channel.name} (coming soon)`}
-                tabindex="0"
+                class="profile-tooltip pointer-events-none absolute top-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3 py-1.5 whitespace-nowrap"
+                aria-hidden="true"
               >
-                <Icon name={channel.icon} size={18} strokeWidth={1.75} />
-                <span
-                  class="profile-tooltip pointer-events-none absolute top-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3 py-1.5 whitespace-nowrap"
-                  aria-hidden="true"
-                >
-                  <span class="profile-tooltip-label font-body">
-                    Coming soon
-                  </span>
-                </span>
+                <span class="profile-tooltip-label font-body">Coming soon</span>
               </span>
-            ) : (
-              <a
-                class="profile-link inline-flex items-center justify-center rounded-sm p-1 text-muted no-underline"
-                href={channel.href}
-                aria-label={channel.name}
-                title={channel.name}
-                target={channel.external ? "_blank" : undefined}
-                rel={channel.external ? "me noopener noreferrer" : undefined}
-              >
-                <Icon name={channel.icon} size={18} strokeWidth={1.75} />
-              </a>
-            ),
-          )}
-        </nav>
-      )}
+            </span>
+          ) : (
+            <a
+              class="profile-link inline-flex items-center justify-center rounded-sm p-1 text-muted no-underline"
+              href={channel.href}
+              aria-label={channel.name}
+              title={channel.name}
+              target={channel.external ? "_blank" : undefined}
+              rel={channel.external ? "me noopener noreferrer" : undefined}
+            >
+              <Icon name={channel.icon} size={18} />
+            </a>
+          ),
+        )}
+      </nav>
     </div>
   </div>
 </div>

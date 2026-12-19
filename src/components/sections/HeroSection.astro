@@ -2,11 +2,8 @@
 import Section from "../ui/Section.astro";
 import { boulderStat, stepsStat } from "../../data/stats";
 
-const totalFlashes = boulderStat.grades.reduce((sum, g) => sum + g.flashes, 0);
-const totalTops = boulderStat.grades.reduce((sum, g) => sum + g.tops, 0);
-const avgStepsLabel = `${(stepsStat.avgPerWalk / 1000).toFixed(1)}k`;
-const boulderAria = `bouldering (${boulderStat.sessions} sessions this year, ${totalTops} routes topped, ${totalFlashes} routes flashed)`;
-const stepsAria = `exploring (${stepsStat.value} steps this year, ${avgStepsLabel} average steps per walk)`;
+const boulderAria = `bouldering (${boulderStat.sessions} sessions this year, ${boulderStat.tops} routes topped, ${boulderStat.flashes} routes flashed)`;
+const stepsAria = `exploring (${stepsStat.value} steps this year, ${stepsStat.avgPerWalkLabel} average steps per walk)`;
 const cameraAria = "camera (Nikon D300s)";
 ---
 
@@ -51,11 +48,11 @@ const cameraAria = "camera (Nikon D300s)";
             </span>
             <span class="stat-tooltip-label">sessions this year</span>
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
-              {totalTops}
+              {boulderStat.tops}
             </span>
             <span class="stat-tooltip-label">routes topped</span>
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
-              {totalFlashes}
+              {boulderStat.flashes}
             </span>
             <span class="stat-tooltip-label">routes flashed</span>
           </span>
@@ -79,7 +76,7 @@ const cameraAria = "camera (Nikon D300s)";
             </span>
             <span class="stat-tooltip-label">steps this year</span>
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
-              {avgStepsLabel}
+              {stepsStat.avgPerWalkLabel}
             </span>
             <span class="stat-tooltip-label">average steps per walk</span>
           </span>
