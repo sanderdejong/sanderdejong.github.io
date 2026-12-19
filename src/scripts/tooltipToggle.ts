@@ -38,11 +38,17 @@ export function initTooltipToggle() {
   };
 
   triggers.forEach((trigger) => {
-    trigger.addEventListener("pointerenter", () => clampTooltip(trigger));
+    trigger.addEventListener("pointerenter", () => {
+      closeAll(trigger);
+      clampTooltip(trigger);
+    });
     trigger.addEventListener("pointerleave", () =>
       trigger.removeAttribute("data-dismissed"),
     );
-    trigger.addEventListener("focus", () => clampTooltip(trigger));
+    trigger.addEventListener("focus", () => {
+      closeAll(trigger);
+      clampTooltip(trigger);
+    });
     trigger.addEventListener("blur", () =>
       trigger.removeAttribute("data-dismissed"),
     );
