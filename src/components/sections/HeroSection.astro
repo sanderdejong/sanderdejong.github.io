@@ -116,10 +116,14 @@ const walkLabel = stepsStat.walks === 1 ? "walk" : "walks";
         <span
           id="tooltip-camera"
           role="tooltip"
-          class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3 py-2 whitespace-nowrap"
+          class="stat-tooltip stat-tooltip--sentence pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2"
         >
-          <span class="stat-tooltip-rows stat-tooltip-rows--single font-body">
-            <span class="stat-tooltip-label">Nikon D300s</span>
+          <span class="stat-tooltip-text font-body">
+            I shoot with a Nikon D300s. My everyday lens is a{" "}
+            <span class="stat-tooltip-num font-mono font-normal whitespace-nowrap tabular-nums">
+              35mm f/1.8
+            </span>
+            , though I have plenty of others in the bag.
           </span>
         </span>
       </span>
