@@ -10,6 +10,15 @@ function formatStepTotal(steps: number): string {
 type BoulderSession = (typeof boulderingSessions.sessions)[number];
 type WalkActivity = (typeof stravaData.activities)[number];
 
+function parseFontGrade(grade: string): number {
+  const match = grade.trim().match(/^(\d+)([A-C])(\+?)$/i);
+  if (!match) return -1;
+  const level = Number(match[1]);
+  const letter = match[2].toUpperCase().charCodeAt(0) - 65; // A=0, B=1, C=2
+  const plus = match[3] === "+" ? 1 : 0;
+  return level * 10 + letter * 2 + plus;
+}
+
 function buildBoulderStat(
   year: number,
   sessions: readonly BoulderSession[] = boulderingSessions.sessions,
@@ -21,10 +30,19 @@ function buildBoulderStat(
 
   let tops = 0;
   let flashes = 0;
+  let highestGrade = "";
+  let highestGradeScore = -1;
   for (const session of yearSessions) {
     for (const entry of session.grades) {
       tops += entry.tops;
       flashes += entry.flashes;
+      if (entry.tops > 0 || entry.flashes > 0) {
+        const score = parseFontGrade(entry.grade);
+        if (score > highestGradeScore) {
+          highestGradeScore = score;
+          highestGrade = entry.grade;
+        }
+      }
     }
   }
 
@@ -32,6 +50,7 @@ function buildBoulderStat(
     sessions: yearSessions.length,
     tops,
     flashes,
+    highestGrade,
   };
 }
 
@@ -56,6 +75,7 @@ function buildStepsStat(
 
   return {
     value: formatStepTotal(totalSteps),
+    walks: yearActivities.length,
     avgPerWalkLabel: `${(avgPerWalk / 1_000).toFixed(1)}k`,
   };
 }

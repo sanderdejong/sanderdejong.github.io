@@ -2,8 +2,13 @@
 import Section from "../ui/Section.astro";
 import { boulderStat, stepsStat } from "../../data/stats";
 
-const boulderAria = `bouldering (${boulderStat.sessions} sessions this year, ${boulderStat.tops} routes topped, ${boulderStat.flashes} routes flashed)`;
-const stepsAria = `exploring (${stepsStat.value} steps this year, ${stepsStat.avgPerWalkLabel} average steps per walk)`;
+const sessionLabel = boulderStat.sessions === 1 ? "session" : "sessions";
+const walkLabel = stepsStat.walks === 1 ? "walk" : "walks";
+const boulderHighestGradeSuffix = boulderStat.highestGrade
+  ? ` My highest grade was ${boulderStat.highestGrade}.`
+  : "";
+const boulderAria = `bouldering (I’ve logged ${boulderStat.sessions} bouldering ${sessionLabel} this year, topping ${boulderStat.tops} and flashing ${boulderStat.flashes} routes respectively.${boulderHighestGradeSuffix})`;
+const stepsAria = `exploring (I’ve logged ${stepsStat.value} steps this year across ${stepsStat.walks} ${walkLabel}, averaging ${stepsStat.avgPerWalkLabel} steps per walk.)`;
 const cameraAria = "camera (Nikon D300s)";
 ---
 
@@ -39,22 +44,33 @@ const cameraAria = "camera (Nikon D300s)";
       >
         bouldering
         <span
-          class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2.5 whitespace-nowrap"
+          class="stat-tooltip stat-tooltip--sentence pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2"
           aria-hidden="true"
         >
-          <span class="stat-tooltip-rows font-body">
+          <span class="stat-tooltip-text font-body">
+            I’ve logged{" "}
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
               {boulderStat.sessions}
-            </span>
-            <span class="stat-tooltip-label">sessions this year</span>
+            </span>{" "}
+            bouldering {sessionLabel} this year, topping{" "}
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
               {boulderStat.tops}
-            </span>
-            <span class="stat-tooltip-label">routes topped</span>
+            </span>{" "}
+            and flashing{" "}
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
               {boulderStat.flashes}
-            </span>
-            <span class="stat-tooltip-label">routes flashed</span>
+            </span>{" "}
+            routes respectively.
+            {boulderStat.highestGrade && (
+              <>
+                {" "}
+                My highest grade was{" "}
+                <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+                  {boulderStat.highestGrade}
+                </span>
+                .
+              </>
+            )}
           </span>
         </span>
       </span>
@@ -67,18 +83,23 @@ const cameraAria = "camera (Nikon D300s)";
       >
         exploring
         <span
-          class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2.5 whitespace-nowrap"
+          class="stat-tooltip stat-tooltip--sentence pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2"
           aria-hidden="true"
         >
-          <span class="stat-tooltip-rows font-body">
+          <span class="stat-tooltip-text font-body">
+            I’ve logged{" "}
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
               {stepsStat.value}
-            </span>
-            <span class="stat-tooltip-label">steps this year</span>
+            </span>{" "}
+            steps this year across{" "}
+            <span class="stat-tooltip-num font-mono font-normal tabular-nums">
+              {stepsStat.walks}
+            </span>{" "}
+            {walkLabel}, averaging{" "}
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
               {stepsStat.avgPerWalkLabel}
-            </span>
-            <span class="stat-tooltip-label">average steps per walk</span>
+            </span>{" "}
+            steps per walk.
           </span>
         </span>
       </span>{" "}
@@ -194,6 +215,12 @@ const cameraAria = "camera (Nikon D300s)";
       border-color 150ms var(--ease-out);
   }
 
+  .stat-tooltip--sentence {
+    width: max-content;
+    max-width: min(15rem, calc(100vw - 2rem));
+    white-space: normal;
+  }
+
   .stat-tooltip-rows {
     display: grid;
     grid-template-columns: auto auto;
@@ -207,12 +234,22 @@ const cameraAria = "camera (Nikon D300s)";
     transition: color 150ms var(--ease-out);
   }
 
+  .stat-tooltip-text {
+    display: block;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    letter-spacing: 0.005em;
+    text-align: left;
+    overflow-wrap: break-word;
+    color: transparent;
+    transition: color 150ms var(--ease-out);
+  }
+
   .stat-tooltip-rows--single {
     grid-template-columns: auto;
   }
 
   .stat-tooltip-num {
-    text-align: right;
     color: transparent;
     transition: color 150ms var(--ease-out);
   }
@@ -241,7 +278,8 @@ const cameraAria = "camera (Nikon D300s)";
       border-bottom-color: var(--tooltip-border);
     }
 
-    .stat-word:hover .stat-tooltip-rows {
+    .stat-word:hover .stat-tooltip-rows,
+    .stat-word:hover .stat-tooltip-text {
       color: var(--tooltip-ink);
     }
 
@@ -273,7 +311,8 @@ const cameraAria = "camera (Nikon D300s)";
     border-bottom-color: var(--tooltip-border);
   }
 
-  .stat-word[data-open="true"] .stat-tooltip-rows {
+  .stat-word[data-open="true"] .stat-tooltip-rows,
+  .stat-word[data-open="true"] .stat-tooltip-text {
     color: var(--tooltip-ink);
   }
 
@@ -304,7 +343,8 @@ const cameraAria = "camera (Nikon D300s)";
     transition: none;
   }
 
-  .stat-word:focus-visible .stat-tooltip-rows {
+  .stat-word:focus-visible .stat-tooltip-rows,
+  .stat-word:focus-visible .stat-tooltip-text {
     color: var(--tooltip-ink);
     transition: none;
   }
@@ -370,6 +410,7 @@ const cameraAria = "camera (Nikon D300s)";
     }
 
     .stat-tooltip-rows,
+    .stat-tooltip-text,
     .stat-tooltip-num {
       transition: color 120ms ease;
     }
