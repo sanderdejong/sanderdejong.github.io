@@ -34,7 +34,12 @@ const cameraAria = "camera (Nikon D300s)";
 
     <p class="hero-lead text-ink-2">
       Outside of work, you’ll usually find me{" "}
-      <span class="stat-word" tabindex="0" aria-label={boulderAria}>
+      <span
+        class="stat-word"
+        data-tooltip-trigger
+        tabindex="0"
+        aria-label={boulderAria}
+      >
         bouldering
         <span
           class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2.5 whitespace-nowrap"
@@ -57,7 +62,12 @@ const cameraAria = "camera (Nikon D300s)";
         </span>
       </span>
       , reading, or{" "}
-      <span class="stat-word" tabindex="0" aria-label={stepsAria}>
+      <span
+        class="stat-word"
+        data-tooltip-trigger
+        tabindex="0"
+        aria-label={stepsAria}
+      >
         exploring
         <span
           class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2.5 whitespace-nowrap"
@@ -76,7 +86,12 @@ const cameraAria = "camera (Nikon D300s)";
         </span>
       </span>{" "}
       the outside world with my{" "}
-      <span class="stat-word" tabindex="0" aria-label={cameraAria}>
+      <span
+        class="stat-word"
+        data-tooltip-trigger
+        tabindex="0"
+        aria-label={cameraAria}
+      >
         camera
         <span
           class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3 py-2 whitespace-nowrap"
@@ -126,6 +141,7 @@ const cameraAria = "camera (Nikon D300s)";
     position: relative;
     display: inline;
     cursor: default;
+    touch-action: manipulation;
     text-decoration-line: underline;
     text-decoration-style: dotted;
     text-decoration-thickness: 1px;
@@ -235,6 +251,37 @@ const cameraAria = "camera (Nikon D300s)";
     .stat-word:hover .stat-tooltip-num {
       color: var(--tooltip-num);
     }
+  }
+
+  .stat-word[data-open="true"] {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-mark);
+  }
+
+  .stat-word[data-open="true"] .stat-tooltip {
+    visibility: visible;
+    background-color: var(--tooltip-bg);
+    border-color: var(--tooltip-border);
+    box-shadow: var(--tooltip-shadow);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out),
+      visibility 0s;
+  }
+
+  .stat-word[data-open="true"] .stat-tooltip::after {
+    background-color: var(--tooltip-bg);
+    border-right-color: var(--tooltip-border);
+    border-bottom-color: var(--tooltip-border);
+  }
+
+  .stat-word[data-open="true"] .stat-tooltip-rows {
+    color: var(--tooltip-ink);
+  }
+
+  .stat-word[data-open="true"] .stat-tooltip-num {
+    color: var(--tooltip-num);
   }
 
   .stat-word:focus-visible {

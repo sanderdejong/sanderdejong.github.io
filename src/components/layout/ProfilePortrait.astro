@@ -44,6 +44,7 @@ const socialLinks = linkOrder
             channel.comingSoon ? (
               <span
                 class="profile-link profile-link--disabled relative inline-flex items-center justify-center rounded-sm p-1 text-muted"
+                data-tooltip-trigger
                 role="link"
                 aria-disabled="true"
                 aria-label={`${channel.name} (coming soon)`}
@@ -103,6 +104,7 @@ const socialLinks = linkOrder
 
   .profile-link--disabled {
     cursor: default;
+    touch-action: manipulation;
   }
 
   .profile-link--disabled :global(svg) {
@@ -196,6 +198,28 @@ const socialLinks = linkOrder
     .profile-link--disabled:hover .profile-tooltip-label {
       color: var(--tooltip-ink);
     }
+  }
+
+  .profile-link--disabled[data-open="true"] .profile-tooltip {
+    visibility: visible;
+    background-color: var(--tooltip-bg);
+    border-color: var(--tooltip-border);
+    box-shadow: var(--tooltip-shadow);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out),
+      visibility 0s;
+  }
+
+  .profile-link--disabled[data-open="true"] .profile-tooltip::before {
+    background-color: var(--tooltip-bg);
+    border-left-color: var(--tooltip-border);
+    border-top-color: var(--tooltip-border);
+  }
+
+  .profile-link--disabled[data-open="true"] .profile-tooltip-label {
+    color: var(--tooltip-ink);
   }
 
   .profile-link--disabled:focus-visible .profile-tooltip {
