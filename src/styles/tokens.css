@@ -34,6 +34,17 @@
     0 24px 52px -18px
       light-dark(oklch(26% 0.035 50 / 0.2), oklch(0% 0 0 / 0.65)),
     0 8px 20px -10px light-dark(oklch(26% 0.025 50 / 0.1), oklch(0% 0 0 / 0.4));
+
+  --color-tooltip-bg: light-dark(var(--color-paper), var(--color-paper-2));
+  --color-tooltip-border: light-dark(
+    oklch(20% 0.012 58 / 0.14),
+    oklch(96% 0.006 75 / 0.14)
+  );
+  --color-tooltip-ink: var(--color-ink-2);
+  --color-tooltip-num: var(--color-mark);
+  --shadow-tooltip:
+    0 6px 18px -6px light-dark(oklch(20% 0.02 50 / 0.16), oklch(0% 0 0 / 0.48)),
+    0 2px 5px -1px light-dark(oklch(20% 0.02 50 / 0.07), oklch(0% 0 0 / 0.25));
 }
 
 @media (max-width: 60rem) {

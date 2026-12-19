@@ -71,7 +71,7 @@ import Icon from "../ui/Icon.astro";
     transition:
       color var(--dur-micro) var(--ease-out),
       opacity var(--dur-micro) var(--ease-out),
-      transform 160ms var(--ease-out);
+      transform 150ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -82,7 +82,7 @@ import Icon from "../ui/Icon.astro";
 
   .profile-link:active {
     opacity: 0.6;
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
   .profile-link--disabled {
@@ -111,16 +111,6 @@ import Icon from "../ui/Icon.astro";
   }
 
   .profile-tooltip {
-    --tooltip-bg: light-dark(var(--color-paper), var(--color-paper-2));
-    --tooltip-border: light-dark(
-      oklch(20% 0.012 58 / 0.14),
-      oklch(96% 0.006 75 / 0.14)
-    );
-    --tooltip-ink: var(--color-ink-2);
-    --tooltip-shadow:
-      0 6px 18px -6px
-        light-dark(oklch(20% 0.02 50 / 0.16), oklch(0% 0 0 / 0.48)),
-      0 2px 5px -1px light-dark(oklch(20% 0.02 50 / 0.07), oklch(0% 0 0 / 0.25));
     visibility: hidden;
     background-color: transparent;
     border: 1px solid transparent;
@@ -160,11 +150,12 @@ import Icon from "../ui/Icon.astro";
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .profile-link--disabled:hover .profile-tooltip {
+    .profile-link--disabled:hover:not([data-dismissed="true"])
+      .profile-tooltip {
       visibility: visible;
-      background-color: var(--tooltip-bg);
-      border-color: var(--tooltip-border);
-      box-shadow: var(--tooltip-shadow);
+      background-color: var(--color-tooltip-bg);
+      border-color: var(--color-tooltip-border);
+      box-shadow: var(--shadow-tooltip);
       transition:
         background-color 150ms var(--ease-out),
         border-color 150ms var(--ease-out),
@@ -172,22 +163,24 @@ import Icon from "../ui/Icon.astro";
         visibility 0s;
     }
 
-    .profile-link--disabled:hover .profile-tooltip::before {
-      background-color: var(--tooltip-bg);
-      border-left-color: var(--tooltip-border);
-      border-top-color: var(--tooltip-border);
+    .profile-link--disabled:hover:not([data-dismissed="true"])
+      .profile-tooltip::before {
+      background-color: var(--color-tooltip-bg);
+      border-left-color: var(--color-tooltip-border);
+      border-top-color: var(--color-tooltip-border);
     }
 
-    .profile-link--disabled:hover .profile-tooltip-label {
-      color: var(--tooltip-ink);
+    .profile-link--disabled:hover:not([data-dismissed="true"])
+      .profile-tooltip-label {
+      color: var(--color-tooltip-ink);
     }
   }
 
   .profile-link--disabled[data-open="true"] .profile-tooltip {
     visibility: visible;
-    background-color: var(--tooltip-bg);
-    border-color: var(--tooltip-border);
-    box-shadow: var(--tooltip-shadow);
+    background-color: var(--color-tooltip-bg);
+    border-color: var(--color-tooltip-border);
+    box-shadow: var(--shadow-tooltip);
     transition:
       background-color 150ms var(--ease-out),
       border-color 150ms var(--ease-out),
@@ -196,32 +189,35 @@ import Icon from "../ui/Icon.astro";
   }
 
   .profile-link--disabled[data-open="true"] .profile-tooltip::before {
-    background-color: var(--tooltip-bg);
-    border-left-color: var(--tooltip-border);
-    border-top-color: var(--tooltip-border);
+    background-color: var(--color-tooltip-bg);
+    border-left-color: var(--color-tooltip-border);
+    border-top-color: var(--color-tooltip-border);
   }
 
   .profile-link--disabled[data-open="true"] .profile-tooltip-label {
-    color: var(--tooltip-ink);
+    color: var(--color-tooltip-ink);
   }
 
-  .profile-link--disabled:focus-visible .profile-tooltip {
+  .profile-link--disabled:focus-visible:not([data-dismissed="true"])
+    .profile-tooltip {
     visibility: visible;
-    background-color: var(--tooltip-bg);
-    border-color: var(--tooltip-border);
-    box-shadow: var(--tooltip-shadow);
+    background-color: var(--color-tooltip-bg);
+    border-color: var(--color-tooltip-border);
+    box-shadow: var(--shadow-tooltip);
     transition: none;
   }
 
-  .profile-link--disabled:focus-visible .profile-tooltip::before {
-    background-color: var(--tooltip-bg);
-    border-left-color: var(--tooltip-border);
-    border-top-color: var(--tooltip-border);
+  .profile-link--disabled:focus-visible:not([data-dismissed="true"])
+    .profile-tooltip::before {
+    background-color: var(--color-tooltip-bg);
+    border-left-color: var(--color-tooltip-border);
+    border-top-color: var(--color-tooltip-border);
     transition: none;
   }
 
-  .profile-link--disabled:focus-visible .profile-tooltip-label {
-    color: var(--tooltip-ink);
+  .profile-link--disabled:focus-visible:not([data-dismissed="true"])
+    .profile-tooltip-label {
+    color: var(--color-tooltip-ink);
     transition: none;
   }
 
@@ -261,10 +257,22 @@ import Icon from "../ui/Icon.astro";
       transform: none;
     }
 
-    .profile-tooltip,
-    .profile-tooltip::before,
+    .profile-tooltip {
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        visibility 0s linear 120ms;
+    }
+
+    .profile-tooltip::before {
+      transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+    }
+
     .profile-tooltip-label {
-      transition: none;
+      transition: color 120ms ease;
     }
   }
 
@@ -277,6 +285,11 @@ import Icon from "../ui/Icon.astro";
       opacity: 1;
       transform: none;
     }
+  }
+
+  .profile-wrapper :global(img) {
+    outline: 1px solid light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
+    outline-offset: -1px;
   }
 
   /*

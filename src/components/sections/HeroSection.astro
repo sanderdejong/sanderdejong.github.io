@@ -4,12 +4,6 @@ import { boulderStat, stepsStat } from "../../data/stats";
 
 const sessionLabel = boulderStat.sessions === 1 ? "session" : "sessions";
 const walkLabel = stepsStat.walks === 1 ? "walk" : "walks";
-const boulderHighestGradeSuffix = boulderStat.highestGrade
-  ? ` My highest grade was ${boulderStat.highestGrade}.`
-  : "";
-const boulderAria = `bouldering (I’ve logged ${boulderStat.sessions} bouldering ${sessionLabel} this year, topping ${boulderStat.tops} and flashing ${boulderStat.flashes} routes respectively.${boulderHighestGradeSuffix})`;
-const stepsAria = `exploring (I’ve logged ${stepsStat.value} steps this year across ${stepsStat.walks} ${walkLabel}, averaging ${stepsStat.avgPerWalkLabel} steps per walk.)`;
-const cameraAria = "camera (Nikon D300s)";
 ---
 
 <Section class="hero-section">
@@ -36,16 +30,19 @@ const cameraAria = "camera (Nikon D300s)";
 
     <p class="hero-lead text-ink-2">
       Outside of work, you’ll usually find me{" "}
-      <span
-        class="stat-word"
-        data-tooltip-trigger
-        tabindex="0"
-        aria-label={boulderAria}
-      >
-        bouldering
+      <span class="stat-word-wrap">
+        <button
+          type="button"
+          class="stat-word"
+          data-tooltip-trigger
+          aria-describedby="tooltip-bouldering"
+        >
+          bouldering
+        </button>
         <span
+          id="tooltip-bouldering"
+          role="tooltip"
           class="stat-tooltip stat-tooltip--sentence pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2"
-          aria-hidden="true"
         >
           <span class="stat-tooltip-text font-body">
             I’ve logged{" "}
@@ -60,7 +57,7 @@ const cameraAria = "camera (Nikon D300s)";
             <span class="stat-tooltip-num font-mono font-normal tabular-nums">
               {boulderStat.flashes}
             </span>{" "}
-            routes respectively.
+            routes.
             {boulderStat.highestGrade && (
               <>
                 {" "}
@@ -75,16 +72,19 @@ const cameraAria = "camera (Nikon D300s)";
         </span>
       </span>
       , reading, or{" "}
-      <span
-        class="stat-word"
-        data-tooltip-trigger
-        tabindex="0"
-        aria-label={stepsAria}
-      >
-        exploring
+      <span class="stat-word-wrap">
+        <button
+          type="button"
+          class="stat-word"
+          data-tooltip-trigger
+          aria-describedby="tooltip-exploring"
+        >
+          exploring
+        </button>
         <span
+          id="tooltip-exploring"
+          role="tooltip"
           class="stat-tooltip stat-tooltip--sentence pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3.5 py-2"
-          aria-hidden="true"
         >
           <span class="stat-tooltip-text font-body">
             I’ve logged{" "}
@@ -104,16 +104,19 @@ const cameraAria = "camera (Nikon D300s)";
         </span>
       </span>{" "}
       the outside world with my{" "}
-      <span
-        class="stat-word"
-        data-tooltip-trigger
-        tabindex="0"
-        aria-label={cameraAria}
-      >
-        camera
+      <span class="stat-word-wrap">
+        <button
+          type="button"
+          class="stat-word"
+          data-tooltip-trigger
+          aria-describedby="tooltip-camera"
+        >
+          camera
+        </button>
         <span
+          id="tooltip-camera"
+          role="tooltip"
           class="stat-tooltip pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-10 rounded-[10px] px-3 py-2 whitespace-nowrap"
-          aria-hidden="true"
         >
           <span class="stat-tooltip-rows stat-tooltip-rows--single font-body">
             <span class="stat-tooltip-label">Nikon D300s</span>
@@ -155,8 +158,19 @@ const cameraAria = "camera (Nikon D300s)";
     letter-spacing: 0.002em;
   }
 
-  .stat-word {
+  .stat-word-wrap {
     position: relative;
+    display: inline;
+  }
+
+  .stat-word {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
     display: inline;
     cursor: default;
     touch-action: manipulation;
@@ -175,22 +189,11 @@ const cameraAria = "camera (Nikon D300s)";
   }
 
   .stat-tooltip {
-    --tooltip-bg: light-dark(var(--color-paper), var(--color-paper-2));
-    --tooltip-border: light-dark(
-      oklch(20% 0.012 58 / 0.14),
-      oklch(96% 0.006 75 / 0.14)
-    );
-    --tooltip-ink: var(--color-ink-2);
-    --tooltip-num: var(--color-mark);
-    --tooltip-shadow:
-      0 6px 18px -6px
-        light-dark(oklch(20% 0.02 50 / 0.16), oklch(0% 0 0 / 0.48)),
-      0 2px 5px -1px light-dark(oklch(20% 0.02 50 / 0.07), oklch(0% 0 0 / 0.25));
     visibility: hidden;
     background-color: transparent;
     border: 1px solid transparent;
     box-shadow: none;
-    transform: translate(-50%, 0);
+    transform: translate(calc(-50% + var(--tooltip-shift, 0px)), 0);
     transition:
       background-color 150ms var(--ease-out),
       border-color 150ms var(--ease-out),
@@ -201,7 +204,7 @@ const cameraAria = "camera (Nikon D300s)";
   .stat-tooltip::after {
     content: "";
     position: absolute;
-    left: 50%;
+    left: clamp(14px, calc(50% - var(--tooltip-shift, 0px)), calc(100% - 14px));
     top: 100%;
     width: 7px;
     height: 7px;
@@ -217,7 +220,7 @@ const cameraAria = "camera (Nikon D300s)";
 
   .stat-tooltip--sentence {
     width: max-content;
-    max-width: min(15rem, calc(100vw - 2rem));
+    max-width: min(15rem, 100cqi);
     white-space: normal;
   }
 
@@ -239,7 +242,7 @@ const cameraAria = "camera (Nikon D300s)";
     font-size: var(--text-xs);
     line-height: 1.45;
     letter-spacing: 0.005em;
-    text-align: left;
+    text-align: start;
     overflow-wrap: break-word;
     color: transparent;
     transition: color 150ms var(--ease-out);
@@ -260,11 +263,11 @@ const cameraAria = "camera (Nikon D300s)";
       text-decoration-color: var(--color-mark);
     }
 
-    .stat-word:hover .stat-tooltip {
+    .stat-word:hover:not([data-dismissed="true"]) + .stat-tooltip {
       visibility: visible;
-      background-color: var(--tooltip-bg);
-      border-color: var(--tooltip-border);
-      box-shadow: var(--tooltip-shadow);
+      background-color: var(--color-tooltip-bg);
+      border-color: var(--color-tooltip-border);
+      box-shadow: var(--shadow-tooltip);
       transition:
         background-color 150ms var(--ease-out),
         border-color 150ms var(--ease-out),
@@ -272,19 +275,25 @@ const cameraAria = "camera (Nikon D300s)";
         visibility 0s;
     }
 
-    .stat-word:hover .stat-tooltip::after {
-      background-color: var(--tooltip-bg);
-      border-right-color: var(--tooltip-border);
-      border-bottom-color: var(--tooltip-border);
+    .stat-word:hover:not([data-dismissed="true"]) + .stat-tooltip::after {
+      background-color: var(--color-tooltip-bg);
+      border-right-color: var(--color-tooltip-border);
+      border-bottom-color: var(--color-tooltip-border);
     }
 
-    .stat-word:hover .stat-tooltip-rows,
-    .stat-word:hover .stat-tooltip-text {
-      color: var(--tooltip-ink);
+    .stat-word:hover:not([data-dismissed="true"])
+      + .stat-tooltip
+      .stat-tooltip-rows,
+    .stat-word:hover:not([data-dismissed="true"])
+      + .stat-tooltip
+      .stat-tooltip-text {
+      color: var(--color-tooltip-ink);
     }
 
-    .stat-word:hover .stat-tooltip-num {
-      color: var(--tooltip-num);
+    .stat-word:hover:not([data-dismissed="true"])
+      + .stat-tooltip
+      .stat-tooltip-num {
+      color: var(--color-tooltip-num);
     }
   }
 
@@ -293,11 +302,11 @@ const cameraAria = "camera (Nikon D300s)";
     text-decoration-color: var(--color-mark);
   }
 
-  .stat-word[data-open="true"] .stat-tooltip {
+  .stat-word[data-open="true"] + .stat-tooltip {
     visibility: visible;
-    background-color: var(--tooltip-bg);
-    border-color: var(--tooltip-border);
-    box-shadow: var(--tooltip-shadow);
+    background-color: var(--color-tooltip-bg);
+    border-color: var(--color-tooltip-border);
+    box-shadow: var(--shadow-tooltip);
     transition:
       background-color 150ms var(--ease-out),
       border-color 150ms var(--ease-out),
@@ -305,19 +314,19 @@ const cameraAria = "camera (Nikon D300s)";
       visibility 0s;
   }
 
-  .stat-word[data-open="true"] .stat-tooltip::after {
-    background-color: var(--tooltip-bg);
-    border-right-color: var(--tooltip-border);
-    border-bottom-color: var(--tooltip-border);
+  .stat-word[data-open="true"] + .stat-tooltip::after {
+    background-color: var(--color-tooltip-bg);
+    border-right-color: var(--color-tooltip-border);
+    border-bottom-color: var(--color-tooltip-border);
   }
 
-  .stat-word[data-open="true"] .stat-tooltip-rows,
-  .stat-word[data-open="true"] .stat-tooltip-text {
-    color: var(--tooltip-ink);
+  .stat-word[data-open="true"] + .stat-tooltip .stat-tooltip-rows,
+  .stat-word[data-open="true"] + .stat-tooltip .stat-tooltip-text {
+    color: var(--color-tooltip-ink);
   }
 
-  .stat-word[data-open="true"] .stat-tooltip-num {
-    color: var(--tooltip-num);
+  .stat-word[data-open="true"] + .stat-tooltip .stat-tooltip-num {
+    color: var(--color-tooltip-num);
   }
 
   .stat-word:focus-visible {
@@ -328,29 +337,35 @@ const cameraAria = "camera (Nikon D300s)";
     text-decoration-color: var(--color-mark);
   }
 
-  .stat-word:focus-visible .stat-tooltip {
+  .stat-word:focus-visible:not([data-dismissed="true"]) + .stat-tooltip {
     visibility: visible;
-    background-color: var(--tooltip-bg);
-    border-color: var(--tooltip-border);
-    box-shadow: var(--tooltip-shadow);
+    background-color: var(--color-tooltip-bg);
+    border-color: var(--color-tooltip-border);
+    box-shadow: var(--shadow-tooltip);
     transition: none;
   }
 
-  .stat-word:focus-visible .stat-tooltip::after {
-    background-color: var(--tooltip-bg);
-    border-right-color: var(--tooltip-border);
-    border-bottom-color: var(--tooltip-border);
+  .stat-word:focus-visible:not([data-dismissed="true"]) + .stat-tooltip::after {
+    background-color: var(--color-tooltip-bg);
+    border-right-color: var(--color-tooltip-border);
+    border-bottom-color: var(--color-tooltip-border);
     transition: none;
   }
 
-  .stat-word:focus-visible .stat-tooltip-rows,
-  .stat-word:focus-visible .stat-tooltip-text {
-    color: var(--tooltip-ink);
+  .stat-word:focus-visible:not([data-dismissed="true"])
+    + .stat-tooltip
+    .stat-tooltip-rows,
+  .stat-word:focus-visible:not([data-dismissed="true"])
+    + .stat-tooltip
+    .stat-tooltip-text {
+    color: var(--color-tooltip-ink);
     transition: none;
   }
 
-  .stat-word:focus-visible .stat-tooltip-num {
-    color: var(--tooltip-num);
+  .stat-word:focus-visible:not([data-dismissed="true"])
+    + .stat-tooltip
+    .stat-tooltip-num {
+    color: var(--color-tooltip-num);
     transition: none;
   }
 
